@@ -265,5 +265,5 @@
     await hpPlayStep(m);
   }
 
-  window.AlKalamMethodPlayer = { setHooks, play, stop };
+  window.AlKalamMethodPlayer = { setHooks, play, stop, audio: () => HP.el, hp: () => HP };
 })();
