@@ -118,13 +118,36 @@
       wp.querySelectorAll('.wp-word').forEach((e) => { if (set.has(e.dataset.v)) e.classList.add('mt-hl'); });
     }
     lastKey = key;
+    const cur = window.AlKalamStudy && window.AlKalamStudy.currentAyah ? window.AlKalamStudy.currentAyah() : null;
+    focusAyah(cur || (info.verses && info.verses[0] ? `${info.verses[0].surah}:${info.verses[0].ayah}` : ''));
   }
 
-  window.AlKalamWordPage = { apply, clear };
+  function focusAyah(vk) {
+    const wp = document.querySelector('.word-page');
+    if (!wp) return;
+    const ayahs = [...wp.querySelectorAll('.wp-ayah')];
+    if (!ayahs.length) return;
+    const target = ayahs.find((a) => a.dataset.vk === vk) || ayahs[0];
+    ayahs.forEach((a) => { a.style.display = a === target ? '' : 'none'; });
+    wp.scrollTop = 0;
+  }
+
+  window.AlKalamWordPage = { apply, clear, focus: focusAyah };
 
   document.addEventListener('alkalam:activepage', () => apply());
   if (window.AlKalamMode) window.AlKalamMode.on(() => apply());
   document.addEventListener('DOMContentLoaded', () => apply());
+  setInterval(() => {
+    const wp = document.querySelector('.word-page');
+    if (wp && window.AlKalamStudy && window.AlKalamStudy.currentAyah) {
+      const vk = window.AlKalamStudy.currentAyah();
+      if (vk) {
+        const cur = wp.querySelector('.wp-ayah[data-vk="' + vk + '"]');
+        if (cur && cur.style.display === 'none') focusAyah(vk);
+      }
+    }
+  }, 300);
+
   setInterval(() => {
     const st = state();
     if (st && st.pageView === 'perkata' && window.AlKalamMode && window.AlKalamMode.get() === 'hafal'
