@@ -265,5 +265,5 @@
     await hpPlayStep(m);
   }
 
-  window.AlKalamMethodPlayer = { setHooks, play, stop, audio: () => HP.el, hp: () => HP };
+  window.AlKalamMethodPlayer = { setHooks, play, stop, audio: () => HP.el, hp: () => HP, stepInfo: () => { try { const m = H.methodsState().newMem; return m && m.steps ? m.steps[m.step] || null : null; } catch { return null; } } };
 })();

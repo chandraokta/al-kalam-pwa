@@ -156,13 +156,29 @@
     if (page !== currentPage || !document.querySelector('.word-page')) await renderForPage(page, null);
   }
 
+  function audioAyah() {
+    const A = window.AlKalamMethodPlayer && window.AlKalamMethodPlayer.audio && window.AlKalamMethodPlayer.audio();
+    const si = window.AlKalamMethodPlayer && window.AlKalamMethodPlayer.stepInfo && window.AlKalamMethodPlayer.stepInfo();
+    if (!A || !si || !A.src || A.paused) return null;
+    const q = state().qul && state().qul.verses;
+    if (!q) return null;
+    const t = A.currentTime * 1000;
+    for (let a = si.from; a <= si.to; a++) {
+      const vk = `${si.surah}:${a}`;
+      const x = q[vk];
+      if (x && t >= x.f - 150 && t <= x.t + 250) return vk;
+    }
+    return null;
+  }
+
   /** Sinkron utama: ikuti persis kelas sorotan di lembar mushaf. */
   async function syncFromMushaf() {
     const st = state();
     if (!st || !window.AlKalamMode || window.AlKalamMode.get() !== 'hafal' || st.pageView !== 'perkata') return;
-    const el = document.querySelector('.scan-sheet .mw.mt-word') || document.querySelector('.scan-sheet .mw.mt-hl');
-    if (!el || !el.dataset.v) return;
-    const vk = el.dataset.v;
+    const byAudio = audioAyah();
+    const el = byAudio ? null : (document.querySelector('.scan-sheet .mw.mt-word') || document.querySelector('.scan-sheet .mw.mt-hl'));
+    const vk = byAudio || (el && el.dataset.v);
+    if (!vk) return;
     const wp = document.querySelector('.word-page');
     if (wp && wp.querySelector(`.wp-ayah[data-vk="${vk}"]`)) { focusAyah(vk); return; }
     const pages = await getPages();
