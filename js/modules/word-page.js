@@ -82,7 +82,9 @@
     if (boxes.length < 2) { clear(); return; }
     const active = Number(st.activePage || st.currentPage || 1);
     const target = boxes.find((b) => Number(b.dataset.sheet) !== active) || boxes[1];
-    const page = Number(target.dataset.sheet);
+    // isi per-kata mengikuti halaman AKTIF (ayat yang sedang dibaca),
+    // ditampilkan pada lembar sebelah yang tidak aktif.
+    const page = active;
     const key = `${page}`;
     if (key === lastKey && target.querySelector('.word-page')) return;
     let pages = [];
