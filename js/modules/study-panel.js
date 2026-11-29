@@ -72,6 +72,32 @@
       box.classList.add('study-on');
     }
     paintPanel();
+    requestAnimationFrame(fitFonts);
+  }
+
+  function fitFonts() {
+    const panel = document.querySelector('.study-panel');
+    if (!panel) return;
+    const body = panel.querySelector('.sp-body');
+    const words = panel.querySelectorAll('.sp-word');
+    if (!body || !words.length) return;
+    const W = body.clientWidth - 8;
+    const H = body.clientHeight - 28;
+    if (W < 80 || H < 80) return;
+    const N = words.length;
+    const cols = Math.max(1, Math.min(N, Math.round(Math.sqrt((N * W) / Math.max(1, H * 1.15)))));
+    const rows = Math.ceil(N / cols);
+    const byW = W / (cols * 2.6);
+    const byH = H / (rows * 1.9);
+    const size = Math.max(16, Math.min(64, Math.floor(Math.min(byW, byH))));
+    panel.style.setProperty('--sp-cols', String(cols));
+    panel.style.setProperty('--sp-ar-size', `${size}px`);
+    const grid = panel.querySelector('.sp-words');
+    let s2 = size;
+    while (grid && grid.scrollHeight > H - 8 && s2 > 16) {
+      s2 -= 2;
+      panel.style.setProperty('--sp-ar-size', `${s2}px`);
+    }
   }
 
   function paintPanel() {
@@ -100,7 +126,7 @@
     document.addEventListener('alkalam:activepage', schedule);
     const host = document.getElementById('mushafContainer') || document.body;
     new MutationObserver(schedule).observe(host, { childList: true, subtree: true });
-    window.addEventListener('resize', schedule);
+    window.addEventListener('resize', () => { schedule(); setTimeout(fitFonts, 250); });
     schedule();
   }
 

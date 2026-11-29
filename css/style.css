@@ -2901,3 +2901,12 @@ body[data-skin="5"] .mushaf-toolbar .btn, body[data-skin="5"] .mushaf-toolbar se
 body[data-skin="5"] .scan-sheet-box { border-radius:8px; }
 body[data-skin="5"] .bottom-nav { height:50px; }
 body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
+
+/* font panel per kata dinamis mengikuti ruang layar */
+.study-panel { --sp-ar-size: 28px; display: flex; flex-direction: column; }
+.study-panel .sp-ar { font-size: var(--sp-ar-size); line-height: 1.35; }
+.study-panel .sp-tl { font-size: calc(var(--sp-ar-size) * 0.46); }
+.study-panel .sp-tr { font-size: calc(var(--sp-ar-size) * 0.42); }
+.study-panel .sp-word { padding: calc(var(--sp-ar-size) * 0.20) calc(var(--sp-ar-size) * 0.24); min-width: 0; }
+.study-panel .sp-body { overflow: hidden; height: auto; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.study-panel .sp-words { display: grid; grid-template-columns: repeat(var(--sp-cols, 3), minmax(0, 1fr)); gap: calc(var(--sp-ar-size) * 0.22); justify-items: center; width: 100%; }
