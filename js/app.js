@@ -206,7 +206,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-11-29-modul38';
+  const BUILD = '2026-11-29-modul39';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -2973,6 +2973,25 @@
     renderPage(state.currentPage);
   }
 
+  const WORD_LANG_NAME = { indonesian:'id', english:'en', urdu:'ur', turkish:'tr', arabic:'ar',
+    french:'fr', spanish:'es', german:'de', russian:'ru', bengali:'bn', chinese:'zh',
+    persian:'fa', hindi:'hi', portuguese:'pt', swahili:'sw', malay:'ms', dutch:'nl',
+    italian:'it', japanese:'ja', korean:'ko', thai:'th', vietnamese:'vi', uzbek:'uz', azeri:'az' };
+
+  function wordTranslationLang() {
+    const slug = state.translationSlug || 'indo';
+    const fixed = { indo:'id', kemenag:'id', kfh:'id', saheeh:'en', pickthall:'en',
+      urdu:'ur', turkish:'tr', translit:'en', translit_id:'id', translit_auto:'en' };
+    if (fixed[slug]) return fixed[slug];
+    const m = /^qul(\d+)$/.exec(slug);
+    if (m && Array.isArray(qulManifestCache)) {
+      const it = qulManifestCache.find((x) => Number(x.id) === Number(m[1]));
+      const name = String(it && it.language || '').toLowerCase();
+      return WORD_LANG_NAME[name] || 'en';
+    }
+    return 'en';
+  }
+
   async function initQulTranslations() {
     const langSel = $('qulLang');
     const trSel = $('qulTr');
@@ -4615,6 +4634,7 @@
     ayahTimes,
     pickLocaleTranslation,
     setTranslationSlug,
+    wordTranslationLang,
     startWordLoop,
     stopWordLoop,
     activeSheetPage: () => {

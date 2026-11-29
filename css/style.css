@@ -2910,3 +2910,10 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .study-panel .sp-word { padding: calc(var(--sp-ar-size) * 0.20) calc(var(--sp-ar-size) * 0.24); min-width: 0; }
 .study-panel .sp-body { overflow: hidden; height: auto; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .study-panel .sp-words { display: grid; grid-template-columns: repeat(var(--sp-cols, 3), minmax(0, 1fr)); gap: calc(var(--sp-ar-size) * 0.22); justify-items: center; width: 100%; }
+
+/* baris transliterasi terpisah (kiri ke kanan) */
+.sp-translit { direction: ltr; text-align: left; padding: 4px 6px 8px;
+  font-size: calc(var(--sp-ar-size) * 0.42); line-height: 1.5;
+  color: rgba(60, 90, 70, .95); border-bottom: 1px dashed rgba(120,100,50,.25); margin-bottom: 8px; }
+[data-theme="dark"] .sp-translit { color: #cfe6d8; }
+.sp-word .sp-tr { text-align: center; }

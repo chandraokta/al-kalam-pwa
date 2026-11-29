@@ -13,6 +13,25 @@
   let currentAyah = null;
   let currentWord = 0;
   let range = null;
+  const wtCache = new Map();
+
+  async function loadWordTr(vk, lang) {
+    const key = `${lang}:${vk}`;
+    if (wtCache.has(key)) return wtCache.get(key);
+    try {
+      const url = `https://api.qurancdn.com/api/qdc/verses/by_key/${vk}?words=true&word_fields=text_uthmani,translation&word_translation_language=${lang}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const map = {};
+      ((data.verse && data.verse.words) || []).forEach((w, i) => {
+        map[w.position || i + 1] = (w.translation && w.translation.text) || '';
+      });
+      wtCache.set(key, map);
+      return map;
+    } catch { wtCache.set(key, {}); return {}; }
+  }
+
+
 
   async function data() {
     if (!wordsCache) {
@@ -58,14 +77,21 @@
       if (!vk) { if (existing) existing.remove(); continue; }
       const list = words[vk] || [];
       if (!list.length) { if (existing) existing.remove(); continue; }
-      const chips = list.map((w, i) => `<div class="sp-word sp-word-lg" data-w="${i + 1}">
+      const lang = (window.AlKalam && window.AlKalam.wordTranslationLang) ? window.AlKalam.wordTranslationLang() : 'en';
+      const trMap = lang === 'en' ? null : await loadWordTr(vk, lang);
+      const dir = ['ur', 'ar', 'fa', 'ps'].includes(lang) ? 'rtl' : 'ltr';
+      const translit = list.map((w) => w.tl || '').filter(Boolean).join(' ');
+      const chips = list.map((w, i) => {
+        const mean = (trMap && trMap[i + 1]) || w.tr || '';
+        return `<div class="sp-word sp-word-lg" data-w="${i + 1}">
           <span class="sp-ar" dir="rtl">${w.ar || ''}</span>
-          <span class="sp-tl">${w.tl || ''}</span>
-          <span class="sp-tr">${w.tr || ''}</span>
-        </div>`).join('');
+          <span class="sp-tr" dir="${dir}">${mean}</span>
+        </div>`;
+      }).join('');
       const html = `<div class="study-panel">
-        <div class="sp-head"><b>Ayat ${vk}</b><span>Arab · transliterasi · arti kata</span></div>
-        <div class="sp-body"><div class="sp-verse"><div class="sp-words sp-words-lg">${chips}</div></div></div>
+        <div class="sp-head"><b>Ayat ${vk}</b><span>Arab · arti kata (${lang})</span></div>
+        <div class="sp-translit" dir="ltr">${translit}</div>
+        <div class="sp-body"><div class="sp-verse"><div class="sp-words sp-words-lg" dir="rtl">${chips}</div></div></div>
       </div>`;
       if (existing) existing.outerHTML = html;
       else if (sheet) box.appendChild(new DOMParser().parseFromString(html, 'text/html').body.firstElementChild);
