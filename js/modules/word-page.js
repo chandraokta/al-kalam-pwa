@@ -1,12 +1,22 @@
 /**
- * Al-Kalam · Qur'an per kata (mode hafalan) — tampil penuh satu ayat aktif.
- * Kata memakai .mw[data-v] agar sorotan metode 20x dan klik-2x tetap bekerja.
+ * Al-Kalam · Qur'an per kata (mode hafalan).
+ * Logika sinkron MENGIKUTI MUSHAF: ayat yang ditampilkan ditentukan dari
+ * kelas .mt-word / .mt-hl pada lembar mushaf (sumber kebenaran yang sama
+ * dengan pemutar metode), bukan dari state panel.
  */
 (function () {
-  let lastKey = '';
+  let currentPage = 0;
+  let pagesCache = null;
   const trCache = new Map();
 
   function state() { return window.AlKalam && window.AlKalam.state; }
+
+  async function getPages() {
+    if (!pagesCache) {
+      try { pagesCache = await window.AlKalam.DataManager.load('pageMap'); } catch { pagesCache = []; }
+    }
+    return pagesCache;
+  }
 
   async function localized(vk, lang) {
     if (!lang || lang === 'en') return null;
@@ -26,7 +36,7 @@
   }
 
   function clear() {
-    lastKey = '';
+    currentPage = 0;
     document.querySelectorAll('.word-page').forEach((e) => e.remove());
     document.querySelectorAll('.scan-sheet-box.word-hidden').forEach((b) => {
       b.style.display = '';
@@ -101,17 +111,8 @@
     if (changed) { wp.dataset.focusVk = target.dataset.vk; wp.scrollTop = 0; }
   }
 
-  async function apply() {
-    const st = state();
-    if (!st || !window.AlKalamMode) return;
-    const on = window.AlKalamMode.get() === 'hafal' && st.currentView === 'mushaf' && st.pageView === 'perkata';
-    if (!on) { clear(); return; }
-    const page = Number(st.activePage || st.currentPage || 1);
-    const key = `${page}`;
-    if (key === lastKey && document.querySelector('.word-page')) return;
-    let pages = [];
-    try { pages = await window.AlKalam.DataManager.load('pageMap'); } catch { pages = []; }
-    const info = pages.find((p) => Number(p.page) === page);
+  async function renderForPage(page, focusVk) {
+    const info = (await getPages()).find((p) => Number(p.page) === page);
     if (!info) return;
     const host = document.getElementById('mushafContainer');
     if (!host) return;
@@ -128,9 +129,10 @@
     }
     wp.innerHTML = await buildHtml(info);
     host.classList.add('word-mode');
-    lastKey = key;
-    const cur = window.AlKalamStudy && window.AlKalamStudy.currentAyah ? window.AlKalamStudy.currentAyah() : null;
-    focusAyah(cur || (info.verses && info.verses[0] ? `${info.verses[0].surah}:${info.verses[0].ayah}` : ''));
+    currentPage = Number(page);
+    const target = focusVk || (info.verses && info.verses[0] ? `${info.verses[0].surah}:${info.verses[0].ayah}` : '');
+    focusAyah(target);
+    applyZoom();
   }
 
   function applyZoom() {
@@ -143,6 +145,29 @@
     wp.querySelectorAll('.wp-tr').forEach((e) => { e.style.fontSize = `${(12.8 * z).toFixed(1)}px`; });
     const lab = wp.querySelector('.wp-zoom b');
     if (lab) lab.textContent = `${Math.round(z * 100)}%`;
+  }
+
+  async function apply() {
+    const st = state();
+    if (!st || !window.AlKalamMode) return;
+    const on = window.AlKalamMode.get() === 'hafal' && st.currentView === 'mushaf' && st.pageView === 'perkata';
+    if (!on) { clear(); return; }
+    const page = Number(st.activePage || st.currentPage || 1);
+    if (page !== currentPage || !document.querySelector('.word-page')) await renderForPage(page, null);
+  }
+
+  /** Sinkron utama: ikuti persis kelas sorotan di lembar mushaf. */
+  async function syncFromMushaf() {
+    const st = state();
+    if (!st || !window.AlKalamMode || window.AlKalamMode.get() !== 'hafal' || st.pageView !== 'perkata') return;
+    const el = document.querySelector('.scan-sheet .mw.mt-word') || document.querySelector('.scan-sheet .mw.mt-hl');
+    if (!el || !el.dataset.v) return;
+    const vk = el.dataset.v;
+    const wp = document.querySelector('.word-page');
+    if (wp && wp.querySelector(`.wp-ayah[data-vk="${vk}"]`)) { focusAyah(vk); return; }
+    const pages = await getPages();
+    const info = pages.find((p) => (p.verses || []).some((v) => `${v.surah}:${v.ayah}` === vk));
+    if (info && Number(info.page) !== currentPage) await renderForPage(Number(info.page), vk);
   }
 
   document.addEventListener('click', (e) => {
@@ -165,23 +190,12 @@
     if (d.surah) focusAyah(`${d.surah}:${d.from}`);
   });
 
-  window.AlKalamWordPage = { apply, clear, focus: focusAyah, ensureWord };
+  window.AlKalamWordPage = { apply, clear, focus: focusAyah, ensureWord, sync: syncFromMushaf };
 
   document.addEventListener('alkalam:activepage', () => apply());
   if (window.AlKalamMode) window.AlKalamMode.on(() => apply());
   document.addEventListener('DOMContentLoaded', () => apply());
-  setInterval(() => {
-    const wp = document.querySelector('.word-page');
-    if (wp && window.AlKalamStudy && window.AlKalamStudy.currentAyah) {
-      const vk = window.AlKalamStudy.currentAyah();
-      const w = window.AlKalamStudy.currentWord ? window.AlKalamStudy.currentWord() : 0;
-      if (vk) {
-        ensureWord(vk, w);
-        const cur = wp.querySelector(`.wp-ayah[data-vk="${vk}"]`);
-        if (cur && cur.style.display === 'none') focusAyah(vk);
-      }
-    }
-  }, 300);
+  setInterval(syncFromMushaf, 150);
   setInterval(() => {
     const st = state();
     if (st && st.pageView === 'perkata' && window.AlKalamMode && window.AlKalamMode.get() === 'hafal'
