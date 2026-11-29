@@ -2578,28 +2578,43 @@
       render();
     });
     view.querySelector('[data-mt-finish]')?.addEventListener('click', methodFinish);
-    view.querySelectorAll('[data-step]').forEach((el) => el.addEventListener('click', () => {
+    let stepClickTimer = null;
+    const selectStep = (i) => {
       const m = methodsState().newMem;
-      if (!m) return;
-      const i = Number(el.dataset.step);
-      if (!Number.isInteger(i) || !m.steps[i]) return;
+      if (!m || !m.steps[i]) return;
       window.AlKalamMethodPlayer.stop();
       m.step = i; m.listens = 0; m.listening = false;
-      save(); render();
-      flash(`Mulai dari langkah ${i + 1}: ${stepLabel(m.steps[i])}`);
-    }));
-    view.querySelectorAll('[data-step]').forEach((el) => el.addEventListener('dblclick', () => {
-      const m = methodsState().newMem;
-      if (!m) return;
-      const i = Number(el.dataset.step);
-      if (!Number.isInteger(i) || !m.steps[i]) return;
-      window.AlKalamMethodPlayer.stop();
-      m.step = i; m.listens = 0; m.listening = false;
-      save(); render();
-      window.AlKalamMode?.set('hafal');
-      flash(`Mulai menghafal dari langkah ${i + 1}: ${stepLabel(m.steps[i])}`);
-      setTimeout(() => { window.AlKalamMethodPlayer.play(); }, 250);
-    }));
+      save();
+      const list = view.querySelector('.mt-list');
+      const top = list ? list.scrollTop : 0;
+      render();
+      requestAnimationFrame(() => {
+        const l2 = view.querySelector('.mt-list');
+        if (l2) l2.scrollTop = top;
+      });
+      flash(`Langkah ${i + 1} dipilih: ${stepLabel(m.steps[i])}`);
+    };
+    view.querySelectorAll('[data-step]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const i = Number(el.dataset.step);
+        if (!Number.isInteger(i)) return;
+        clearTimeout(stepClickTimer);
+        stepClickTimer = setTimeout(() => selectStep(i), 280);
+      });
+      el.addEventListener('dblclick', () => {
+        clearTimeout(stepClickTimer);
+        const m = methodsState().newMem;
+        if (!m) return;
+        const i = Number(el.dataset.step);
+        if (!Number.isInteger(i) || !m.steps[i]) return;
+        window.AlKalamMethodPlayer.stop();
+        m.step = i; m.listens = 0; m.listening = false;
+        save(); render();
+        window.AlKalamMode?.set('hafal');
+        flash(`Mulai menghafal dari langkah ${i + 1}: ${stepLabel(m.steps[i])}`);
+        setTimeout(() => { window.AlKalamMethodPlayer.play(); }, 250);
+      });
+    });
 view.querySelector('[data-mt-back]')?.addEventListener('click', () => {
       window.AlKalamMethodPlayer.stop();
       save();
