@@ -50,6 +50,7 @@
   }
 
   async function apply() {
+    if (window.AlKalam && window.AlKalam.state && window.AlKalam.state.pageView === 'perkata') { removePanels(); return; }
     if (!window.AlKalamMode || window.AlKalamMode.get() !== 'hafal') { removePanels(); return; }
     const boxes = [...document.querySelectorAll('.scan-sheet-box[data-sheet]')]
       .filter((b) => /^\d+$/.test(b.dataset.sheet || ''));

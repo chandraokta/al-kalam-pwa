@@ -39,6 +39,7 @@
     theme: 'auto',
     uiSkin: '5',
     karaoke: true,
+    pageView: 'madani',
     qari: 'alafasy',
     segments: null,          // penanda waktu per kata untuk ayat yang diputar
     autoPlayNext: true,
@@ -141,6 +142,7 @@
     els.fontSizeTransVal = $('fontSizeTransVal');
     els.themeSelect = $('themeSelect');
   els.skinSelect = $('skinSelect');
+  els.btnPageView = $('btnPageView');
   els.karaokeToggle = $('karaokeToggle');
   els.translitSelect = $('translitSelect');
     els.langSelect = $('langSelect');
@@ -208,7 +210,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-11-29-modul50';
+  const BUILD = '2026-11-29-modul52';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -645,6 +647,7 @@
       theme: state.theme,
       uiSkin: state.uiSkin || '0',
       karaoke: state.karaoke !== false,
+      pageView: state.pageView === 'perkata' ? 'perkata' : 'madani',
       pageMode: state.pageMode,
       mushaf: state.mushaf,
       fontSizeArabic: state.fontSizeArabic,
@@ -740,6 +743,16 @@
   }
   initQulTranslations();
   if (els.skinSelect) els.skinSelect.value = state.uiSkin || '0';
+  if (els.btnPageView) {
+    els.btnPageView.textContent = state.pageView === 'perkata' ? 'Madani' : 'Per kata';
+    els.btnPageView.addEventListener('click', async () => {
+      state.pageView = state.pageView === 'perkata' ? 'madani' : 'perkata';
+      saveSettings();
+      els.btnPageView.textContent = state.pageView === 'perkata' ? 'Madani' : 'Per kata';
+      await renderPage(state.currentPage);
+      if (window.AlKalamWordPage) window.AlKalamWordPage.apply();
+    });
+  }
   if (els.karaokeToggle) {
     els.karaokeToggle.checked = state.karaoke !== false;
     els.karaokeToggle.addEventListener('change', (e) => { state.karaoke = e.target.checked; saveSettings(); });
@@ -4635,7 +4648,7 @@
     stopAudio,
     audio: () => audioEl,
     goPage: (p) => renderPage(p),
-    openPage: async (p) => { showView('mushaf'); await renderPage(p); window.scrollTo(0, 0); window.AlKalamHifz?.updateSessionBar?.(); },
+    openPage: async (p) => { showView('mushaf'); await renderPage(p); window.scrollTo(0, 0); window.AlKalamHifz?.updateSessionBar?.(); window.AlKalamWordPage?.apply?.(); },
     playPageOnce,
     nextAyah,
     showOnboarding,

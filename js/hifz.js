@@ -3645,7 +3645,7 @@ view.querySelector('[data-mt-back]')?.addEventListener('click', () => {
 
   document.addEventListener('dblclick', (e) => {
     if (!window.AlKalamMode || window.AlKalamMode.get() !== 'hafal') return;
-    const w = e.target.closest('.scan-sheet .mw[data-v]');
+    const w = e.target.closest('.mw[data-v]');
     if (!w) return;
     const vk = w.dataset.v;
     const [s0, a0] = vk.split(':').map(Number);
