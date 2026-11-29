@@ -3600,6 +3600,49 @@ view.querySelector('[data-mt-back]')?.addEventListener('click', () => {
 
   if (window.AlKalamMode) window.AlKalamMode.on(() => { updateSessionBar(); updateResumePill(); updateModeBack(); });
 
+  // Spasi = jeda/lanjut · Shift+Spasi = berikutnya (mode hafal)
+  function hafalToggle() {
+    const m = methodsState().newMem;
+    if (m && m.steps) {
+      if (m.listening) {
+        window.AlKalamMethodPlayer.stop();
+        m.listening = false; save(); render(); flash('Jeda — spasi untuk lanjut');
+      } else {
+        window.AlKalamMethodPlayer.play();
+        flash('Lanjut — spasi untuk jeda');
+      }
+      return;
+    }
+    const a = window.AlKalam.audio();
+    if (a && !a.paused) { a.pause(); flash('Jeda audio'); }
+    else if (a && a.src) { a.play().catch(() => window.AlKalam.playPageOnce()); flash('Lanjut audio'); }
+    else window.AlKalam.playPageOnce();
+  }
+
+  function hafalNext() {
+    const m = methodsState().newMem;
+    if (m && m.steps) {
+      const was = !!m.listening;
+      window.AlKalamMethodPlayer.stop();
+      m.step = Math.min(m.step + 1, m.steps.length - 1);
+      m.listens = 0; m.listening = false;
+      save(); render();
+      flash(`Langkah ${m.step + 1}/${m.steps.length}: ${stepLabel(m.steps[m.step])}`);
+      if (was) setTimeout(() => window.AlKalamMethodPlayer.play(), 350);
+      return;
+    }
+    window.AlKalam.nextAyah();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!window.AlKalamMode || window.AlKalamMode.get() !== 'hafal') return;
+    if (e.code !== 'Space' && e.key !== ' ') return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    e.preventDefault();
+    if (e.shiftKey) hafalNext(); else hafalToggle();
+  });
+
   document.addEventListener('dblclick', (e) => {
     if (!window.AlKalamMode || window.AlKalamMode.get() !== 'hafal') return;
     const w = e.target.closest('.scan-sheet .mw[data-v]');
