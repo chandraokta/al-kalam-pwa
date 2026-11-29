@@ -47,12 +47,23 @@
     document.querySelectorAll('.mw.mt-word').forEach((e) => e.classList.remove('mt-word'));
     if (!hit) return;
     if (window.AlKalamStudy) window.AlKalamStudy.setWord(hit.vk, hit.w);
-    const list = document.querySelectorAll(`.mw[data-v="${hit.vk}"]`);
-    const el = list[hit.w - 1];
-    if (el) {
-      el.classList.add('mt-word');
-      followWord(el);
-    }
+    document.querySelectorAll('.scan-sheet, .word-page').forEach((scope) => {
+      const list = scope.querySelectorAll(`.mw[data-v="${hit.vk}"]`);
+      const el = list[hit.w - 1];
+      if (el) {
+        el.classList.add('mt-word');
+        followWord(el);
+        followWordPage(hit.vk, hit.w);
+      }
+    });
+  }
+
+  function followWordPage(vk, w) {
+    const wp = document.querySelector('.word-page');
+    if (!wp) return;
+    const list = wp.querySelectorAll(`.mw[data-v="${vk}"]`);
+    const el = list[w - 1] || wp.querySelector(`.wp-ayah[data-vk="${vk}"]`);
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   function scrollParentOf(el) {
