@@ -26,6 +26,7 @@
     for (let a = st.from; a <= st.to; a++) {
       document.querySelectorAll(`.mw[data-v="${st.surah}:${a}"]`).forEach((e) => e.classList.add('mt-hl'));
     }
+    document.dispatchEvent(new CustomEvent('alkalam:method-step', { detail: { surah: st.surah, from: st.from, to: st.to } }));
     const first = document.querySelector(`.mw[data-v="${st.surah}:${st.from}"]`);
     if (first && first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
@@ -56,6 +57,7 @@
       }
     });
     followWordPage(hit.vk, hit.w);
+    document.dispatchEvent(new CustomEvent('alkalam:method-word', { detail: { vk: hit.vk, w: hit.w } }));
   }
 
   function followWordPage(vk, w) {

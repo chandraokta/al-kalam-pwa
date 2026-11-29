@@ -2987,3 +2987,7 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .wp-word .wp-mn { font-size: .8rem; }
 .wp-head { text-align: center; font-size: .8rem; opacity: .7; }
 .wp-tr { text-align: center; }
+
+.scan-sheet-box.word-hidden { display: none !important; }
+#mushafContainer.word-mode { display: block; }
+#mushafContainer .word-page { width: 100%; height: calc(100vh - 240px); }
