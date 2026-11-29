@@ -3039,3 +3039,7 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .word-page .wp-version { display: inline-flex; border: 1px solid rgba(120,100,50,.3); border-radius: 8px; overflow: hidden; }
 .word-page .wp-version button { border: none; background: transparent; padding: 4px 10px; cursor: pointer; font-size: .75rem; font-weight: 700; }
 .word-page .wp-version button.on { background: var(--accent-tertiary, #40916c); color: #fff; }
+
+/* versi Biasa: halaman berisi banyak ayat, bukan satu layar */
+.word-page.version-biasa .wp-ayah { margin: 0; padding: 16px 0; }
+.word-page.version-biasa .wp-tr { margin-bottom: 14px; line-height: 1.5; }

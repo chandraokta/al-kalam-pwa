@@ -123,8 +123,19 @@
     if (!ayahs.length) return;
     const target = ayahs.find((a) => a.dataset.vk === vk) || ayahs[0];
     const changed = target.dataset.vk !== wp.dataset.focusVk;
-    ayahs.forEach((a) => { a.style.display = a === target ? '' : 'none'; });
-    if (changed) { wp.dataset.focusVk = target.dataset.vk; wp.scrollTop = 0; }
+    if (wp.classList.contains('version-madani')) {
+      // Madani: kartu satu ayat
+      ayahs.forEach((a) => { a.style.display = a === target ? '' : 'none'; });
+      if (changed) { wp.dataset.focusVk = target.dataset.vk; wp.scrollTop = 0; }
+      return;
+    }
+    // Biasa: halaman berisi semua ayat, gulir ke ayat aktif
+    ayahs.forEach((a) => { a.style.display = ''; });
+    if (changed) {
+      wp.dataset.focusVk = target.dataset.vk;
+      const top = target.offsetTop - 12;
+      wp.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
   }
 
   function applyZoom() {
