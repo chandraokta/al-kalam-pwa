@@ -3030,7 +3030,9 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .word-page .wp-line { display: flex; flex-direction: row; justify-content: flex-start;
   align-items: flex-start; gap: calc(10px * var(--wp-scale)); padding: calc(2px * var(--wp-scale)) 0;
   border-bottom: 1px dashed rgba(120,100,50,.12); }
-.word-page.version-madani .wp-word { background: transparent; border: none; padding: 0 1px; }
+.word-page.version-madani .wp-word { background: rgba(127,209,165,.12);
+  border: 1px solid rgba(127,209,165,.35); border-radius: 10px;
+  padding: calc(6px * var(--wp-scale)) calc(10px * var(--wp-scale)); }
 .word-page.version-madani .wp-word.mt-hl { background: rgba(147,112,219,.22); }
 .word-page.version-madani .wp-word.mt-word { background: rgba(64,209,165,.35); }
 .word-page.version-madani .wp-word .wp-mn { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
