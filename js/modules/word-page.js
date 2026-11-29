@@ -1,7 +1,8 @@
 /**
- * Al-Kalam · Qur'an per kata (mode hafalan).
- * Dua versi: "Biasa" (kata polos) dan "Madani" (kartu per kata).
- * Sinkron ayat: waktu audio + timing QUL (cadangan: kelas .mt-word/.mt-hl).
+ * Al-Kalam · halaman per-kata di samping mushaf (mode hafalan).
+ * Halaman aktif tetap Madani; lembar sebelah menampilkan per-kata halaman
+ * yang sama (semua ayat, bisa digulir) dan mengikuti ayat yang dibaca.
+ * Sinkron: waktu audio + timing QUL (cadangan: kelas .mt-word/.mt-hl).
  */
 (function () {
   let currentPage = 0;
@@ -9,7 +10,6 @@
   const trCache = new Map();
 
   function state() { return window.AlKalam && window.AlKalam.state; }
-  function version() { return state() && state().wpVersion === 'madani' ? 'madani' : 'biasa'; }
 
   async function getPages() {
     if (!pagesCache) {
@@ -38,28 +38,23 @@
   function clear() {
     currentPage = 0;
     document.querySelectorAll('.word-page').forEach((e) => e.remove());
-    document.querySelectorAll('.scan-sheet-box.word-hidden').forEach((b) => {
-      b.style.display = '';
-      b.classList.remove('word-hidden');
+    document.querySelectorAll('.scan-sheet-box.word-on').forEach((b) => {
+      b.classList.remove('word-on', 'study-on');
+      const sh = b.querySelector('.scan-sheet');
+      if (sh) sh.style.visibility = '';
     });
     document.querySelectorAll('.study-panel').forEach((p) => p.remove());
-    const host = document.getElementById('mushafContainer');
-    if (host) host.classList.remove('word-mode');
   }
 
   function zoom() { return Math.min(2.2, Math.max(0.8, Number(state().wpZoom) || 1.2)); }
 
   function controlsHtml(page) {
     const z = Math.round(zoom() * 100);
-    const v = version();
     return `<div class="wp-bar"><span class="wp-title">Halaman ${page} · Qur'an per kata</span>
-      <span class="wp-controls">
-        <span class="wp-version"><button type="button" data-wp-version="biasa" class="${v === 'biasa' ? 'on' : ''}">Biasa</button><button type="button" data-wp-version="madani" class="${v === 'madani' ? 'on' : ''}">Madani</button></span>
-        <span class="wp-zoom"><button type="button" data-wp-zoom="-1" aria-label="Perkecil">A−</button><b>${z}%</b><button type="button" data-wp-zoom="1" aria-label="Perbesar">A+</button></span>
-      </span></div>`;
+      <span class="wp-controls"><span class="wp-zoom"><button type="button" data-wp-zoom="-1" aria-label="Perkecil">A−</button><b>${z}%</b><button type="button" data-wp-zoom="1" aria-label="Perbesar">A+</button></span></span></div>`;
   }
 
-  async function verseParts(pageInfo, withTranslit) {
+  async function buildHtml(pageInfo) {
     const lang = window.AlKalam.wordTranslationLang ? window.AlKalam.wordTranslationLang() : 'en';
     const { DataManager } = window.AlKalam;
     let words = {};
@@ -73,12 +68,9 @@
       const list = words[vk] || [];
       if (!list.length) continue;
       const map = maps[vi] || null;
-      let translit = '';
-      if (withTranslit) {
-        translit = list.map((w) => w.tl || '').filter(Boolean).join(' ');
-        if (lang === 'id') {
-          try { const t = await DataManager.getTranslation(vk, 'translit_id'); if (t) translit = t; } catch {}
-        }
+      let translit = list.map((w) => w.tl || '').filter(Boolean).join(' ');
+      if (lang === 'id') {
+        try { const t = await DataManager.getTranslation(vk, 'translit_id'); if (t) translit = t; } catch {}
       }
       const chips = list.map((w, i) => {
         const mean = (map && map[i + 1]) || w.tr || '';
@@ -89,17 +81,11 @@
       }).join('');
       parts.push(`<div class="wp-ayah" data-vk="${vk}">
         <div class="wp-head"><b>Ayat ${vk}</b></div>
-        ${withTranslit ? `<div class="wp-tr" dir="ltr">${translit}</div>` : ''}
+        <div class="wp-tr" dir="ltr">${translit}</div>
         <div class="wp-words" dir="rtl">${chips}</div>
       </div>`);
     }
-    return parts.join('') || '<div class="wp-empty">Data kata belum tersedia.</div>';
-  }
-
-  async function buildHtml(pageInfo) {
-    const v = version();
-    const parts = await verseParts(pageInfo, v === 'biasa');
-    return `<div class="wp-page version-${v}"><div class="wp-title-row">${controlsHtml(pageInfo.page)}</div>${parts}</div>`;
+    return `<div class="wp-page"><div class="wp-title-row">${controlsHtml(pageInfo.page)}</div>${parts.join('') || '<div class="wp-empty">Data kata belum tersedia.</div>'}</div>`;
   }
 
   function ensureWord(vk, w) {
@@ -122,16 +108,7 @@
     const ayahs = [...wp.querySelectorAll('.wp-ayah')];
     if (!ayahs.length) return;
     const target = ayahs.find((a) => a.dataset.vk === vk) || ayahs[0];
-    const changed = target.dataset.vk !== wp.dataset.focusVk;
-    if (wp.classList.contains('version-madani')) {
-      // Madani: kartu satu ayat
-      ayahs.forEach((a) => { a.style.display = a === target ? '' : 'none'; });
-      if (changed) { wp.dataset.focusVk = target.dataset.vk; wp.scrollTop = 0; }
-      return;
-    }
-    // Biasa: halaman berisi semua ayat, gulir ke ayat aktif
-    ayahs.forEach((a) => { a.style.display = ''; });
-    if (changed) {
+    if (target.dataset.vk !== wp.dataset.focusVk) {
       wp.dataset.focusVk = target.dataset.vk;
       const top = target.offsetTop - 12;
       wp.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
@@ -143,45 +120,44 @@
     if (!wp) return;
     const z = zoom();
     wp.style.setProperty('--wp-scale', z);
-    wp.querySelectorAll('.wp-word .wp-ar').forEach((e) => { e.style.fontSize = `${(34 * z).toFixed(1)}px`; });
-    wp.querySelectorAll('.wp-word .wp-mn').forEach((e) => { e.style.fontSize = `${(11.5 * z).toFixed(1)}px`; });
-    wp.querySelectorAll('.wp-tr').forEach((e) => { e.style.fontSize = `${(12.8 * z).toFixed(1)}px`; });
+    wp.querySelectorAll('.wp-word .wp-ar').forEach((e) => { e.style.fontSize = `${(30 * z).toFixed(1)}px`; });
+    wp.querySelectorAll('.wp-word .wp-mn').forEach((e) => { e.style.fontSize = `${(10.5 * z).toFixed(1)}px`; });
+    wp.querySelectorAll('.wp-tr').forEach((e) => { e.style.fontSize = `${(12 * z).toFixed(1)}px`; });
     const lab = wp.querySelector('.wp-zoom b');
     if (lab) lab.textContent = `${Math.round(z * 100)}%`;
-  }
-
-  function applyVersion() {
-    const wp = document.querySelector('.word-page');
-    if (!wp) return;
-    const v = version();
-    wp.classList.toggle('version-madani', v === 'madani');
-    wp.classList.toggle('version-biasa', v === 'biasa');
-    wp.querySelectorAll('[data-wp-version]').forEach((b) => b.classList.toggle('on', b.dataset.wpVersion === v));
   }
 
   async function renderForPage(page, focusVk) {
     const info = (await getPages()).find((p) => Number(p.page) === page);
     if (!info) return;
-    const host = document.getElementById('mushafContainer');
-    if (!host) return;
-    host.querySelectorAll('.scan-sheet-box[data-sheet]').forEach((b) => {
-      b.classList.add('word-hidden');
-      b.style.display = 'none';
+    const boxes = [...document.querySelectorAll('.scan-sheet-box[data-sheet]')]
+      .filter((b) => /^\d+$/.test(b.dataset.sheet || ''));
+    if (boxes.length < 2) { clear(); return; }
+    const active = Number(state().activePage || state().currentPage || page);
+    const target = boxes.find((b) => Number(b.dataset.sheet) !== active) || boxes[1];
+    document.querySelectorAll('.scan-sheet-box.word-on').forEach((b) => {
+      if (b !== target) {
+        b.classList.remove('word-on', 'study-on');
+        const sh = b.querySelector('.scan-sheet');
+        if (sh) sh.style.visibility = '';
+        b.querySelectorAll('.word-page').forEach((e) => e.remove());
+      }
     });
-    host.querySelectorAll('.study-panel').forEach((e) => e.remove());
-    let wp = host.querySelector('.word-page');
+    target.classList.add('study-on', 'word-on');
+    target.querySelectorAll('.study-panel').forEach((e) => e.remove());
+    const sh = target.querySelector('.scan-sheet');
+    if (sh) sh.style.visibility = 'hidden';
+    let wp = target.querySelector('.word-page');
     if (!wp) {
       wp = document.createElement('div');
       wp.className = 'word-page';
-      host.appendChild(wp);
+      target.appendChild(wp);
     }
     wp.innerHTML = await buildHtml(info);
-    host.classList.add('word-mode');
     currentPage = Number(page);
-    const target = focusVk || (info.verses && info.verses[0] ? `${info.verses[0].surah}:${info.verses[0].ayah}` : '');
-    focusAyah(target);
+    const targetVk = focusVk || (info.verses && info.verses[0] ? `${info.verses[0].surah}:${info.verses[0].ayah}` : '');
+    focusAyah(targetVk);
     applyZoom();
-    applyVersion();
   }
 
   function audioAyah() {
@@ -223,18 +199,6 @@
   }
 
   document.addEventListener('click', (e) => {
-    const vb = e.target.closest('[data-wp-version]');
-    if (vb) {
-      const st = state();
-      if (st) {
-        st.wpVersion = vb.dataset.wpVersion === 'madani' ? 'madani' : 'biasa';
-        try { window.AlKalam.saveSettings(); } catch {}
-      }
-      const page = Number((state().activePage || state().currentPage || 1));
-      currentPage = 0;
-      renderForPage(page, null);
-      return;
-    }
     const b = e.target.closest('[data-wp-zoom]');
     if (!b) return;
     const st = state();
