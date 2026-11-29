@@ -53,9 +53,9 @@
       if (el) {
         el.classList.add('mt-word');
         followWord(el);
-        followWordPage(hit.vk, hit.w);
       }
     });
+    followWordPage(hit.vk, hit.w);
   }
 
   function followWordPage(vk, w) {
@@ -63,7 +63,10 @@
     if (!wp) return;
     const list = wp.querySelectorAll(`.mw[data-v="${vk}"]`);
     const el = list[w - 1] || wp.querySelector(`.wp-ayah[data-vk="${vk}"]`);
-    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (!el) return;
+    const ay = el.closest('.wp-ayah') || el;
+    const top = ay.offsetTop - wp.clientHeight / 3;
+    wp.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   }
 
   function scrollParentOf(el) {

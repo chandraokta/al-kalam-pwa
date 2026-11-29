@@ -111,6 +111,12 @@
       target.appendChild(wp);
     }
     wp.innerHTML = await buildHtml(info);
+    // salin sorotan rentang (.mt-hl) dari mushaf ke halaman per-kata
+    const hl = [...document.querySelectorAll('.scan-sheet .mw.mt-hl')].map((e) => e.dataset.v);
+    if (hl.length) {
+      const set = new Set(hl);
+      wp.querySelectorAll('.wp-word').forEach((e) => { if (set.has(e.dataset.v)) e.classList.add('mt-hl'); });
+    }
     lastKey = key;
   }
 
