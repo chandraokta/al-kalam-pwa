@@ -1,14 +1,20 @@
 /**
- * Al-Kalam · Modul Setoran (catatan guru + setoran tersembunyi/Tilawa)
+ * Al-Kalam · Modul Setoran (setoran tersembunyi/Tilawa + catatan guru)
  * ---------------------------------------------------------------------------
- * Dipisahkan dari hifz.js. Hook yang dibutuhkan:
- *   AlKalamSetoranModule.init({ getMethods, save, render, flash, esc, getPage, openPage });
+ * Target setoran dapat dipilih:
+ *   - sesi hafalan yang sedang aktif (langkah metode),
+ *   - ayat pilihan (surat + rentang ayat),
+ *   - program murajaah hari ini (Sabaq/Sabqi/Manzil).
  *
- * API luar: window.AlKalamSetoran.reveal(s,a,w) / wrong(...) / stop() / state()
+ * Mode "speaker": pengguna memutar bacaan dari speaker/perangkat lain,
+ * komputer menyimak lewat mikrofon (Tilawa) dan membuka kata yang sesuai.
  */
 (function () {
   let H = null;
-  const SET = { active: false, total: 0, open: 0, wrong: 0, els: new Map(), page: 0 };
+  const SET = {
+    active: false, total: 0, open: 0, wrong: 0, els: new Map(),
+    page: 0, target: null, kind: 'session',
+  };
 
   function init(hooks) { H = hooks; }
 
@@ -17,13 +23,34 @@
     if (el) el.textContent = msg;
   }
 
+  function targetLabel(t) {
+    if (!t) return 'belum dipilih';
+    if (t.label) return t.label;
+    return t.from === t.to ? `${t.surah}:${t.from}` : `${t.surah}:${t.from}–${t.to}`;
+  }
+
   function html() {
     const st = (H.getMethods().setoran) || { teacher: '', date: '', note: '' };
     return `<div class="hifz-card">
       <strong class="hifz-title">Setoran tersembunyi (disimak)</strong>
       <span class="hifz-muted">Teks hafalan disembunyikan. Bacalah dari hafalan — kata akan terbuka bila bacaan sesuai. Disimak oleh Tilawa di perangkat (audio tidak dikirim).</span>
       <div class="hifz-actions" style="margin-top:8px">
-        <button class="btn btn-sm btn-primary" data-set-start>Mulai setoran halaman ini</button>
+        <button class="btn btn-sm${SET.kind === 'session' ? ' btn-primary' : ''}" data-set-kind="session">Sesi hafalan</button>
+        <button class="btn btn-sm${SET.kind === 'ayat' ? ' btn-primary' : ''}" data-set-kind="ayat">Pilih ayat</button>
+        <button class="btn btn-sm${SET.kind === 'murajaah' ? ' btn-primary' : ''}" data-set-kind="murajaah">Murajaah hari ini</button>
+      </div>
+      <div class="range-form" style="margin-top:6px" ${SET.kind === 'ayat' ? '' : 'hidden'} id="setAyatForm">
+        <select id="setSurah" aria-label="Surah"></select>
+        <input id="setFrom" type="number" min="1" value="1" aria-label="Dari ayat" style="width:80px">
+        <input id="setTo" type="number" min="1" value="3" aria-label="Sampai ayat" style="width:80px">
+      </div>
+      <div class="range-form" style="margin-top:6px" ${SET.kind === 'murajaah' ? '' : 'hidden'} id="setMurajaahForm">
+        <select id="setMurajaah" aria-label="Sesi murajaah hari ini"><option value="">— pilih sesi —</option></select>
+      </div>
+      <div class="hifz-muted" style="margin-top:6px">Target: <b id="setTargetLabel">${H.esc(targetLabel(SET.target))}</b></div>
+      <div class="hifz-actions" style="margin-top:8px">
+        <button class="btn btn-sm btn-primary" data-set-start>Mulai setoran</button>
+        <button class="btn btn-sm" data-set-speaker>Mode speaker (uji)</button>
         <button class="btn btn-sm" data-set-stop hidden>Hentikan</button>
         <button class="btn btn-sm" data-set-back>Kembali</button>
       </div>
@@ -42,11 +69,62 @@
     </div>`;
   }
 
-  function collectWords() {
+  async function sessionTarget() {
+    const m = H.getMethods().newMem;
+    if (m && m.steps && m.steps[m.step]) {
+      const s = m.steps[m.step];
+      return { surah: s.surah, from: s.from, to: s.to, label: `Sesi hafalan · Ayat ${s.surah}:${s.from}${s.to !== s.from ? '–' + s.to : ''}`, kind: 'session' };
+    }
+    const t = (H.getToday && H.getToday()) || null;
+    if (t && t.kind === 'ayat') return { surah: t.surah, from: t.from, to: t.to, label: `Target hari ini · ${t.surah}:${t.from}–${t.to}`, kind: 'session' };
+    return null;
+  }
+
+  async function murajaahTarget(key) {
+    if (!H.getMurajaah) return null;
+    const sess = await H.getMurajaah();
+    if (!sess || !sess[key] || !sess[key].length) return null;
+    const pages = sess[key];
+    const verses = [];
+    for (const pg of pages) {
+      const p = (await H.getPageMap()).find((x) => Number(x.page) === Number(pg));
+      for (const v of (p && p.verses) || []) verses.push(v);
+    }
+    if (!verses.length) return null;
+    const surahs = [...new Set(verses.map((v) => Number(v.surah)))];
+    const same = surahs.length === 1;
+    return {
+      surah: same ? surahs[0] : verses[0].surah,
+      from: same ? Math.min(...verses.map((v) => Number(v.ayah))) : verses[0].ayah,
+      to: same ? Math.max(...verses.map((v) => Number(v.ayah))) : verses[0].ayah,
+      pages, verses,
+      label: `Murajaah ${key} · ${pages.length} halaman`,
+      kind: 'murajaah',
+    };
+  }
+
+  async function resolveTarget() {
+    if (SET.kind === 'ayat') {
+      const surah = Number(document.getElementById('setSurah')?.value) || 1;
+      const from = Number(document.getElementById('setFrom')?.value) || 1;
+      const to = Number(document.getElementById('setTo')?.value) || from;
+      if (to < from) { setStatus('Ayat akhir harus ≥ ayat awal'); return null; }
+      return { surah, from, to, label: `Pilihan · ${surah}:${from}${to !== from ? '–' + to : ''}`, kind: 'ayat' };
+    }
+    if (SET.kind === 'murajaah') {
+      const key = document.getElementById('setMurajaah')?.value;
+      if (!key) { setStatus('Pilih sesi murajaah dulu'); return null; }
+      return murajaahTarget(key);
+    }
+    return sessionTarget();
+  }
+
+  function collectWords(filter) {
     SET.els = new Map();
     const perVerse = new Map();
     document.querySelectorAll('.scan-sheet .mw[data-v]').forEach((el) => {
       const vk = el.dataset.v;
+      if (filter && !filter(vk)) return;
       if (!perVerse.has(vk)) perVerse.set(vk, []);
       perVerse.get(vk).push(el);
     });
@@ -82,54 +160,67 @@
     SET.els = new Map();
   }
 
-  async function start() {
-    const page = H.getPage();
+  async function start(targetOverride) {
+    const target = targetOverride || await resolveTarget();
+    if (!target) { setStatus('Target setoran belum valid.'); return false; }
+    SET.target = target;
+
+    // buka halaman target
+    const page = target.pages && target.pages.length
+      ? target.pages[0]
+      : (H.pageOfVerse ? H.pageOfVerse(target.surah, target.from) : H.getPage());
     SET.page = page;
     await H.openPage(page);
     for (let i = 0; i < 25; i++) {
       if (document.querySelectorAll('.scan-sheet .mw').length) break;
       await new Promise((r) => setTimeout(r, 150));
     }
-    const perVerse = collectWords();
-    if (!SET.total) { setStatus('Tidak ada teks di halaman ini.'); return; }
+    const inTarget = (vk) => {
+      const [s, a] = vk.split(':').map(Number);
+      if (target.kind === 'murajaah' && target.pages) {
+        return target.verses ? target.verses.some((v) => Number(v.surah) === s && Number(v.ayah) === a) : true;
+      }
+      return Number(s) === Number(target.surah) && Number(a) >= Number(target.from) && Number(a) <= Number(target.to);
+    };
+    const perVerse = collectWords(inTarget);
+    if (!SET.total) { setStatus('Tidak ada kata pada target ini.'); return false; }
     document.querySelectorAll('.scan-sheet').forEach((s) => s.classList.add('set-hidden'));
     SET.active = true;
     if (window.AlKalamMode) window.AlKalamMode.set('setoran');
     if (window.AlKalamAudioLock) window.AlKalamAudioLock.acquire('setoran', () => { stop(); });
     const btnStop = document.querySelector('[data-set-stop]');
     if (btnStop) btnStop.hidden = false;
-    document.querySelectorAll('.scan-sheet.set-hidden .mw').forEach((el) => {
-      el.addEventListener('click', () => {
-        if (!SET.active) return;
-        if (!el.classList.contains('st-on')) { el.classList.add('st-on'); SET.open += 1; }
-      });
-    });
-    setStatus(`Menyiapkan Tilawa… (${SET.total} kata disembunyikan)`);
+    setStatus(`Menyiapkan Tilawa… (${SET.total} kata disembunyikan · target ${targetLabel(target)})`);
     const verses = [...perVerse.keys()].map((vk) => {
       const [s, a] = vk.split(':').map(Number);
       return { surah: s, ayah: a };
     });
     const first = verses[0];
     const last = verses[verses.length - 1];
-    const sameSurah = first.surah === last.surah;
-    const res = await window.AlKalamTilawa.start({
-      surah: sameSurah ? first.surah : undefined,
-      fromAyah: sameSurah ? first.ayah : undefined,
-      toAyah: sameSurah ? last.ayah : undefined,
-      onProgress: (p) => setStatus(`Mengunduh model ${Math.round((p.fraction || 0) * 100)}%…`),
-      onPosition: (e) => {
-        const w = e.observed && e.observed[0] && e.observed[0].word;
-        if (w) reveal(w.surah, w.ayah, w.word);
-      },
-      onChecker: (e) => {
-        if (e.state === 'confirmed' && e.location) wrong(e.location.surah, e.location.ayah, e.location.word);
-      },
-      onState: (s, msg) => {
-        if (s === 'error') setStatus(`Menyimak tidak aktif: ${msg}. Kata tetap bisa dibuka manual dengan mengetuk.`);
-      },
-    });
-    if (!res.ok) setStatus(`Menyimak tidak aktif (${res.reason || res.error || 'mikrofon'}). Kata tetap bisa dibuka manual dengan mengetuk.`);
-    else setStatus(`Menyimak… terbuka 0/${SET.total} kata.`);
+    const sameSurah = first && last && first.surah === last.surah && target.kind !== 'murajaah';
+    try {
+      const res = await window.AlKalamTilawa.start({
+        surah: sameSurah ? first.surah : undefined,
+        fromAyah: sameSurah ? first.ayah : undefined,
+        toAyah: sameSurah ? last.ayah : undefined,
+        onProgress: (p) => setStatus(`Mengunduh model ${Math.round((p.fraction || 0) * 100)}%…`),
+        onPosition: (e) => {
+          const w = e.observed && e.observed[0] && e.observed[0].word;
+          if (w) reveal(w.surah, w.ayah, w.word);
+        },
+        onChecker: (e) => {
+          if (e.state === 'confirmed' && e.location) wrong(e.location.surah, e.location.ayah, e.location.word);
+        },
+        onState: (s, msg) => {
+          if (s === 'error') setStatus(`Menyimak tidak aktif: ${msg}. Kata bisa dibuka manual dengan mengetuk.`);
+        },
+      });
+      if (!res.ok) setStatus(`Menyimak tidak aktif (${res.reason || res.error || 'mikrofon'}). Kata bisa dibuka manual dengan mengetuk.`);
+      else setStatus(`Menyimak… 0/${SET.total} kata. Mode speaker: putar bacaan dari speaker/perangkat lain.`);
+    } catch (err) {
+      setStatus(`Menyimak tidak aktif: ${String(err.message || err)}. Kata bisa dibuka manual.`);
+    }
+    return true;
   }
 
   async function stop() {
@@ -140,21 +231,72 @@
     setStatus(`Setoran dihentikan · terbuka ${SET.open}/${SET.total} kata · salah ${SET.wrong}`);
   }
 
+  function syncKindUi(view) {
+    view.querySelectorAll('[data-set-kind]').forEach((b) => b.classList.toggle('btn-primary', b.dataset.setKind === SET.kind));
+    const af = view.querySelector('#setAyatForm');
+    const mf = view.querySelector('#setMurajaahForm');
+    if (af) af.hidden = SET.kind !== 'ayat';
+    if (mf) mf.hidden = SET.kind !== 'murajaah';
+  }
+
+  async function fillTargets(view) {
+    // daftar surah
+    const chSel = view.querySelector('#setSurah');
+    if (chSel && !chSel.options.length) {
+      const chapters = (window.AlKalam.state && window.AlKalam.state.chapters) || [];
+      chSel.innerHTML = chapters.map((c) => `<option value="${c.id}">${c.id}. ${H.esc(c.name_simple || '')}</option>`).join('');
+    }
+    // opsi murajaah hari ini
+    const mSel = view.querySelector('#setMurajaah');
+    if (mSel && mSel.options.length <= 1 && H.getMurajaah) {
+      try {
+        const sess = await H.getMurajaah();
+        if (sess) {
+          const opts = ['sabaq', 'sabqi', 'manzil'].filter((k) => (sess[k] || []).length)
+            .map((k) => `<option value="${k}">${k.toUpperCase()} · ${sess[k].length} hlm (${sess[k][0]}${sess[k].length > 1 ? '–' + sess[k][sess[k].length - 1] : ''})</option>`);
+          if (opts.length) mSel.innerHTML = '<option value="">— pilih sesi —</option>' + opts.join('');
+        }
+      } catch { /* abaikan */ }
+    }
+  }
+
   function bind(view) {
+    fillTargets(view);
+    view.querySelectorAll('[data-set-kind]').forEach((b) => b.addEventListener('click', () => {
+      SET.kind = b.dataset.setKind;
+      syncKindUi(view);
+      if (SET.kind === 'session') sessionTarget().then((t) => { SET.target = t; const el = view.querySelector('#setTargetLabel'); if (el) el.textContent = targetLabel(t); });
+    }));
     view.querySelector('[data-set-start]')?.addEventListener('click', () => { start(); });
+    view.querySelector('[data-set-speaker]')?.addEventListener('click', async () => {
+      const ok = await start();
+      if (ok) setStatus('Mode speaker aktif — putar bacaan dari speaker/perangkat lain; kata akan terbuka mengikuti bacaan.');
+    });
     view.querySelector('[data-set-stop]')?.addEventListener('click', () => { stop(); });
     view.querySelector('[data-set-back]')?.addEventListener('click', async () => {
       await stop();
       document.querySelector('[data-nav="hafal"]')?.click();
     });
+    const upd = async () => {
+      const t = await resolveTarget();
+      SET.target = t;
+      const el = view.querySelector('#setTargetLabel');
+      if (el) el.textContent = targetLabel(t);
+    };
+    ['#setSurah', '#setFrom', '#setTo', '#setMurajaah'].forEach((sel) => {
+      view.querySelector(sel)?.addEventListener('change', upd);
+    });
+    // target awal
+    sessionTarget().then((t) => { SET.target = t; const el = view.querySelector('#setTargetLabel'); if (el) el.textContent = targetLabel(t); });
   }
 
   window.AlKalamSetoran = {
     reveal: (a, b, c) => reveal(Number(a), Number(b), Number(c)),
     wrong: (a, b, c) => wrong(Number(a), Number(b), Number(c)),
     stop: () => stop(),
-    start: () => start(),
+    start: (t) => start(t),
     state: () => ({ ...SET, els: undefined }),
+    target: () => SET.target,
   };
 
   window.AlKalamSetoranModule = { init, html, bind, start, stop };

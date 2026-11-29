@@ -3694,6 +3694,11 @@ view.querySelector('[data-mt-back]')?.addEventListener('click', () => {
       esc,
       getPage: () => window.AlKalam.state.activePage || window.AlKalam.state.currentPage || 1,
       openPage: (p) => window.AlKalam.openPage(p),
+      pageOfVerse: (s, a) => versePageOf(s, a),
+      getPageMap: () => pageMapIndex(),
+      getChapters: () => chaptersCache || [],
+      getToday: () => (window.AlKalamToday && window.AlKalamToday.current ? window.AlKalamToday.current() : null),
+      getMurajaah: () => dailySessions(),
     });
   }
 
