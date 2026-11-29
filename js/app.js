@@ -211,7 +211,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-11-29-modul63';
+  const BUILD = '2026-11-29-modul64';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');

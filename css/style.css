@@ -3003,3 +3003,12 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .wp-zoom button { cursor:pointer; border:1px solid rgba(120,100,50,.35); background:rgba(0,0,0,.05);
   border-radius:8px; padding:4px 10px; font-weight:700; font-size:.85rem; }
 .wp-zoom b { font-size:.78rem; min-width:42px; text-align:center; }
+
+/* per-kata polos (bukan kartu): kata mengalir, arti di bawah kata */
+.word-page .wp-word { background: transparent; border: none; padding: 0 2px;
+  border-radius: 6px; }
+.word-page .wp-word.mt-hl { background: rgba(147,112,219,.22); }
+.word-page .wp-word.mt-word { background: rgba(64,209,165,.35); }
+.word-page .wp-words { gap: calc(14px * var(--wp-scale)) calc(20px * var(--wp-scale)); align-items: flex-start; }
+.word-page .wp-word .wp-ar { line-height: 1.5; }
+.word-page .wp-word .wp-mn { margin-top: 2px; opacity: .85; }
