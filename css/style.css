@@ -2917,3 +2917,24 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
   color: rgba(60, 90, 70, .95); border-bottom: 1px dashed rgba(120,100,50,.25); margin-bottom: 8px; }
 [data-theme="dark"] .sp-translit { color: #cfe6d8; }
 .sp-word .sp-tr { text-align: center; }
+
+/* tombol bilah sesi: jelas terlihat bisa diklik */
+#sessionBar .sb-actions { gap: 8px; }
+#sessionBar .sb-actions .btn,
+#sessionBar .sb-actions .btn.sb-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 13px; border-radius: 10px; cursor: pointer; user-select: none;
+  font-size: .8rem; font-weight: 600; line-height: 1;
+  border: 1px solid rgba(127,209,165,.55);
+  background: rgba(127,209,165,.14); color: inherit;
+  box-shadow: 0 2px 0 rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08);
+  transition: background .15s ease, transform .1s ease, box-shadow .15s ease;
+}
+#sessionBar .sb-actions .btn:hover { background: rgba(127,209,165,.26); transform: translateY(-1px); }
+#sessionBar .sb-actions .btn:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+#sessionBar .sb-actions .btn:focus-visible { outline: 2px solid #7fd1a5; outline-offset: 2px; }
+#sessionBar .sb-actions .btn-primary {
+  background: #40916c; border-color: #40916c; color: #fff;
+  box-shadow: 0 2px 0 rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.18);
+}
+#sessionBar .sb-actions .btn-primary:hover { background: #4aa87d; }

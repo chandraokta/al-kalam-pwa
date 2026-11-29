@@ -378,11 +378,11 @@
       bar.innerHTML = `
         <div class="sb-info"><b>Mode Hafal</b><span>Belum ada sesi · putar halaman atau mulai dari kartu hafalan</span></div>
         <div class="sb-actions">
-          <button class="btn btn-sm btn-primary" data-sb="page-play">Putar halaman</button>
-          <button class="btn btn-sm" data-sb="pause">Jeda</button>
-          <button class="btn btn-sm" data-sb="resume">Lanjut</button>
-          <button class="btn btn-sm" data-sb="next-ayah">Ayat berikut</button>
-          <button class="btn btn-sm" data-sb="back">Kembali</button>
+          <button type="button" class="btn btn-sm btn-primary sb-btn" data-sb="page-play">▶ Putar halaman</button>
+          <button type="button" class="btn btn-sm sb-btn" data-sb="pause">⏸ Jeda</button>
+          <button type="button" class="btn btn-sm sb-btn" data-sb="resume">▶ Lanjut</button>
+          <button type="button" class="btn btn-sm sb-btn" data-sb="next-ayah">⏭ Ayat berikut</button>
+          <button type="button" class="btn btn-sm sb-btn" data-sb="back">← Kembali</button>
         </div>`;
       return;
     }
@@ -398,10 +398,10 @@
         <div class="sb-progress"><i style="width:${pct}%"></i></div>
       </div>
       <div class="sb-actions">
-        <button class="btn btn-sm btn-primary" data-sb="toggle">${m.listening ? 'Jeda' : 'Lanjut'}</button>
-        <button class="btn btn-sm" data-sb="next">Langkah berikutnya</button>
-        <button class="btn btn-sm" data-sb="reset">Ulang langkah</button>
-        <button class="btn btn-sm" data-sb="back">Kembali</button>
+        <button type="button" class="btn btn-sm btn-primary sb-btn" data-sb="toggle">${m.listening ? '⏸ Jeda' : '▶ Lanjut'}</button>
+        <button type="button" class="btn btn-sm sb-btn" data-sb="next">⏭ Langkah berikutnya</button>
+        <button type="button" class="btn btn-sm sb-btn" data-sb="reset">↺ Ulang langkah</button>
+        <button type="button" class="btn btn-sm sb-btn" data-sb="back">← Kembali</button>
       </div>`;
   }
 
