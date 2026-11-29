@@ -1,8 +1,8 @@
 /**
- * Al-Kalam · Tampilan Qur'an per kata (mode hafalan)
- * Menampilkan halaman aktif sebagai deretan kata: Arab + arti + transliterasi.
- * Font memakai font mushaf (Amiri/QUL) dan tetap mendukung sorotan metode 20x
- * karena kata memakai kelas .mw[data-v] seperti halaman mushaf.
+ * Al-Kalam · Qur'an per kata pada halaman sebelah (mode hafalan).
+ * Halaman aktif tetap Madani; halaman tidak aktif menampilkan kata Arab +
+ * arti + transliterasi. Kata memakai .mw[data-v] agar sorotan metode 20x
+ * dan klik-2x tetap bekerja.
  */
 (function () {
   let lastKey = '';
@@ -30,15 +30,15 @@
   function clear() {
     lastKey = '';
     document.querySelectorAll('.word-page').forEach((e) => e.remove());
-    document.querySelectorAll('.scan-sheet-box[data-sheet]').forEach((b) => { b.style.display = ''; });
-    document.querySelectorAll('.scan-sheet-box.study-on').forEach((b) => b.classList.remove('study-on'));
+    document.querySelectorAll('.scan-sheet-box.word-on').forEach((b) => {
+      b.classList.remove('word-on', 'study-on');
+      const sh = b.querySelector('.scan-sheet');
+      if (sh) sh.style.visibility = '';
+    });
     document.querySelectorAll('.study-panel').forEach((p) => p.remove());
-    const host = document.getElementById('mushafContainer');
-    if (host) host.classList.remove('word-mode');
   }
 
   async function buildHtml(pageInfo) {
-    const st = state();
     const lang = window.AlKalam && window.AlKalam.wordTranslationLang ? window.AlKalam.wordTranslationLang() : 'en';
     const { DataManager } = window.AlKalam;
     let words = {};
@@ -77,26 +77,38 @@
     if (!st || !window.AlKalamMode) return;
     const on = window.AlKalamMode.get() === 'hafal' && st.currentView === 'mushaf' && st.pageView === 'perkata';
     if (!on) { clear(); return; }
-    const page = Number(st.activePage || st.currentPage || 1);
+    const boxes = [...document.querySelectorAll('.scan-sheet-box[data-sheet]')]
+      .filter((b) => /^\d+$/.test(b.dataset.sheet || ''));
+    if (boxes.length < 2) { clear(); return; }
+    const active = Number(st.activePage || st.currentPage || 1);
+    const target = boxes.find((b) => Number(b.dataset.sheet) !== active) || boxes[1];
+    const page = Number(target.dataset.sheet);
     const key = `${page}`;
-    if (key === lastKey && document.querySelector('.word-page')) return;
+    if (key === lastKey && target.querySelector('.word-page')) return;
     let pages = [];
     try { pages = await window.AlKalam.DataManager.load('pageMap'); } catch { pages = []; }
     const info = pages.find((p) => Number(p.page) === page);
     if (!info) return;
-    const host = document.getElementById('mushafContainer');
-    if (!host) return;
-    host.querySelectorAll('.scan-sheet-box[data-sheet]').forEach((b) => { b.style.display = 'none'; });
-    host.querySelectorAll('.study-panel').forEach((p) => p.remove());
-    document.querySelectorAll('.scan-sheet-box.study-on').forEach((b) => b.classList.remove('study-on'));
-    let wp = host.querySelector('.word-page');
+    // bersihkan halaman lain
+    boxes.forEach((b) => {
+      if (b !== target) {
+        b.classList.remove('word-on', 'study-on');
+        const sh = b.querySelector('.scan-sheet');
+        if (sh) sh.style.visibility = '';
+        b.querySelectorAll('.word-page, .study-panel').forEach((e) => e.remove());
+      }
+    });
+    target.classList.add('study-on', 'word-on');
+    target.querySelectorAll('.study-panel').forEach((e) => e.remove());
+    const sh = target.querySelector('.scan-sheet');
+    if (sh) sh.style.visibility = 'hidden';
+    let wp = target.querySelector('.word-page');
     if (!wp) {
       wp = document.createElement('div');
       wp.className = 'word-page';
-      host.appendChild(wp);
+      target.appendChild(wp);
     }
     wp.innerHTML = await buildHtml(info);
-    host.classList.add('word-mode');
     lastKey = key;
   }
 

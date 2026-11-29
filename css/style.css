@@ -2969,3 +2969,9 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .wp-word.mt-hl { background: rgba(147,112,219,.25); }
 .wp-word.mt-word { background: rgba(64,209,165,.35); }
 .wp-empty { opacity: .6; padding: 20px; }
+
+/* halaman tidak aktif menampilkan Qur'an per kata */
+.scan-sheet-box.word-on { position: relative; overflow: hidden !important; }
+.scan-sheet-box.word-on .word-page { position: absolute; inset: 0; z-index: 8;
+  border-radius: 10px; }
+.scan-sheet-box.word-on .scan-sheet { visibility: hidden; }
