@@ -2991,3 +2991,15 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .scan-sheet-box.word-hidden { display: none !important; }
 #mushafContainer.word-mode { display: block; }
 #mushafContainer .word-page { width: 100%; height: calc(100vh - 240px); }
+
+/* skala khusus halaman per-kata */
+.word-page { --wp-scale: 1.2; }
+.wp-word .wp-ar { font-size: calc(34px * var(--wp-scale)); }
+.wp-word .wp-mn { font-size: calc(.72rem * var(--wp-scale)); }
+.wp-tr { font-size: calc(.8rem * var(--wp-scale)); }
+.wp-words { gap: calc(10px * var(--wp-scale)) calc(18px * var(--wp-scale)); }
+.wp-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.wp-zoom { display:flex; align-items:center; gap:6px; }
+.wp-zoom button { cursor:pointer; border:1px solid rgba(120,100,50,.35); background:rgba(0,0,0,.05);
+  border-radius:8px; padding:4px 10px; font-weight:700; font-size:.85rem; }
+.wp-zoom b { font-size:.78rem; min-width:42px; text-align:center; }

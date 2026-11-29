@@ -40,6 +40,7 @@
     uiSkin: '5',
     karaoke: true,
     pageView: 'madani',
+    wpZoom: 1.2,
     qari: 'alafasy',
     segments: null,          // penanda waktu per kata untuk ayat yang diputar
     autoPlayNext: true,
@@ -210,7 +211,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-11-29-modul59';
+  const BUILD = '2026-11-29-modul60';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -648,6 +649,7 @@
       uiSkin: state.uiSkin || '0',
       karaoke: state.karaoke !== false,
       pageView: state.pageView === 'perkata' ? 'perkata' : 'madani',
+      wpZoom: Number(state.wpZoom) || 1.2,
       pageMode: state.pageMode,
       mushaf: state.mushaf,
       fontSizeArabic: state.fontSizeArabic,
@@ -706,6 +708,7 @@
     if (!TRANSLATION_OPTIONS.some(o => o[0] === state.translationSlug) && !/^qul\d+$/.test(state.translationSlug)) state.translationSlug = 'indo';
     if (!state.translationLang) state.translationLang = LANG_OF_TRANSLATION[state.translationSlug] || 'id';
     state.karaoke = state.karaoke !== false;
+    state.wpZoom = Math.min(2.2, Math.max(0.8, Number(state.wpZoom) || 1.2));
     if (state.tafsirSlug && !TAFSIR_OPTIONS.some(o => o[0] === state.tafsirSlug) && !/^qul\d+$/.test(state.tafsirSlug)) state.tafsirSlug = 'short';
     if (!TAFSIR_OPTIONS.some(o => o[0] === state.tafsirSlug)) state.tafsirSlug = 'short';
     state.pageMode = state.pageMode === 'text' ? 'text' : 'scan';
@@ -4644,6 +4647,7 @@
   window.AlKalam = {
     state,
     DataManager,
+    saveSettings,
     playAyah,
     stopAudio,
     audio: () => audioEl,

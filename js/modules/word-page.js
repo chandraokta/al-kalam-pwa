@@ -68,7 +68,12 @@
         <div class="wp-words" dir="rtl">${chips}</div>
       </div>`);
     }
-    return `<div class="wp-page"><div class="wp-title">Halaman ${pageInfo.page} · Qur'an per kata</div>${parts.join('') || '<div class="wp-empty">Data kata belum tersedia.</div>'}</div>`;
+    const zoom = Math.round((Number(state().wpZoom) || 1.2) * 100);
+    return `<div class="wp-page" style="--wp-scale:${(Number(state().wpZoom) || 1.2)}">
+      <div class="wp-bar"><span class="wp-title">Halaman ${pageInfo.page} · Qur'an per kata</span>
+        <span class="wp-zoom"><button type="button" data-wp-zoom="-1" aria-label="Perkecil">A−</button>
+        <b>${zoom}%</b><button type="button" data-wp-zoom="1" aria-label="Perbesar">A+</button></span>
+      </div>${parts.join('') || '<div class="wp-empty">Data kata belum tersedia.</div>'}</div>`;
   }
 
   function ensureWord(vk, w) {
@@ -127,6 +132,29 @@
     const cur = window.AlKalamStudy && window.AlKalamStudy.currentAyah ? window.AlKalamStudy.currentAyah() : null;
     focusAyah(cur || (info.verses && info.verses[0] ? `${info.verses[0].surah}:${info.verses[0].ayah}` : ''));
   }
+
+  function applyZoom() {
+    const wp = document.querySelector('.word-page');
+    if (!wp) return;
+    const z = Math.min(2.2, Math.max(0.8, Number(state().wpZoom) || 1.2));
+    wp.style.setProperty('--wp-scale', z);
+    wp.querySelectorAll('.wp-word .wp-ar').forEach((e) => { e.style.fontSize = `${(34 * z).toFixed(1)}px`; });
+    wp.querySelectorAll('.wp-word .wp-mn').forEach((e) => { e.style.fontSize = `${(11.5 * z).toFixed(1)}px`; });
+    wp.querySelectorAll('.wp-tr').forEach((e) => { e.style.fontSize = `${(12.8 * z).toFixed(1)}px`; });
+    const lab = wp.querySelector('.wp-zoom b');
+    if (lab) lab.textContent = `${Math.round(z * 100)}%`;
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-wp-zoom]');
+    if (!b) return;
+    const st = state();
+    if (!st) return;
+    const dir = Number(b.dataset.wpZoom) || 0;
+    st.wpZoom = Math.min(2.2, Math.max(0.8, (Number(st.wpZoom) || 1.2) + dir * 0.1));
+    try { window.AlKalam.saveSettings && window.AlKalam.saveSettings(); } catch {}
+    applyZoom();
+  });
 
   document.addEventListener('alkalam:method-word', (e) => {
     const d = e.detail || {};
