@@ -38,6 +38,7 @@
     fontSizeTrans: 15,
     theme: 'auto',
     uiSkin: '5',
+    karaoke: true,
     qari: 'alafasy',
     segments: null,          // penanda waktu per kata untuk ayat yang diputar
     autoPlayNext: true,
@@ -140,6 +141,7 @@
     els.fontSizeTransVal = $('fontSizeTransVal');
     els.themeSelect = $('themeSelect');
   els.skinSelect = $('skinSelect');
+  els.karaokeToggle = $('karaokeToggle');
   els.translitSelect = $('translitSelect');
     els.langSelect = $('langSelect');
     els.showAyahNumbers = $('showAyahNumbers');
@@ -206,7 +208,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-11-29-modul49';
+  const BUILD = '2026-11-29-modul50';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -642,6 +644,7 @@
     const settings = {
       theme: state.theme,
       uiSkin: state.uiSkin || '0',
+      karaoke: state.karaoke !== false,
       pageMode: state.pageMode,
       mushaf: state.mushaf,
       fontSizeArabic: state.fontSizeArabic,
@@ -699,6 +702,7 @@
     if (!['soft', 'vivid'].includes(state.pagePalette)) state.pagePalette = 'soft';
     if (!TRANSLATION_OPTIONS.some(o => o[0] === state.translationSlug) && !/^qul\d+$/.test(state.translationSlug)) state.translationSlug = 'indo';
     if (!state.translationLang) state.translationLang = LANG_OF_TRANSLATION[state.translationSlug] || 'id';
+    state.karaoke = state.karaoke !== false;
     if (state.tafsirSlug && !TAFSIR_OPTIONS.some(o => o[0] === state.tafsirSlug) && !/^qul\d+$/.test(state.tafsirSlug)) state.tafsirSlug = 'short';
     if (!TAFSIR_OPTIONS.some(o => o[0] === state.tafsirSlug)) state.tafsirSlug = 'short';
     state.pageMode = state.pageMode === 'text' ? 'text' : 'scan';
@@ -736,6 +740,10 @@
   }
   initQulTranslations();
   if (els.skinSelect) els.skinSelect.value = state.uiSkin || '0';
+  if (els.karaokeToggle) {
+    els.karaokeToggle.checked = state.karaoke !== false;
+    els.karaokeToggle.addEventListener('change', (e) => { state.karaoke = e.target.checked; saveSettings(); });
+  }
   els.skinSelect && els.skinSelect.addEventListener('change', (e) => { state.uiSkin = e.target.value; applySkin(); saveSettings(); });
   initQulTafsirs();
     ensurePageIndex();

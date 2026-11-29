@@ -2946,3 +2946,9 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
   color: var(--text-primary); text-transform: none;
 }
 .scope-summary .hifz-v { font-size: 1.45rem; font-weight: 800; }
+
+/* panel per kata menutup penuh halaman di belakangnya */
+.scan-sheet-box.study-on { overflow: hidden !important; }
+.scan-sheet-box.study-on .scan-sheet { visibility: hidden; }
+.study-panel { background: #fbf6e9; }
+[data-theme="dark"] .study-panel { background: #141a17; }

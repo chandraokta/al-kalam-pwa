@@ -49,7 +49,32 @@
     if (window.AlKalamStudy) window.AlKalamStudy.setWord(hit.vk, hit.w);
     const list = document.querySelectorAll(`.mw[data-v="${hit.vk}"]`);
     const el = list[hit.w - 1];
-    if (el) el.classList.add('mt-word');
+    if (el) {
+      el.classList.add('mt-word');
+      followWord(el);
+    }
+  }
+
+  function scrollParentOf(el) {
+    let n = el.parentElement;
+    while (n && n !== document.body) {
+      const cs = getComputedStyle(n);
+      if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 4) return n;
+      n = n.parentElement;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+
+  function followWord(el) {
+    if (window.AlKalam && window.AlKalam.state && window.AlKalam.state.karaoke === false) return;
+    const sc = scrollParentOf(el);
+    if (!sc || sc === document.scrollingElement) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    const r = el.getBoundingClientRect();
+    const c = sc.getBoundingClientRect();
+    if (r.top < c.top + 70 || r.bottom > c.bottom - 70) {
+      const target = sc.scrollTop + (r.top - c.top) - sc.clientHeight / 2 + r.height / 2;
+      sc.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+    }
   }
 
   function hpAudio() {
