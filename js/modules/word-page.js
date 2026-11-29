@@ -122,14 +122,29 @@
     focusAyah(cur || (info.verses && info.verses[0] ? `${info.verses[0].surah}:${info.verses[0].ayah}` : ''));
   }
 
+  function ensureWord(vk, w) {
+    const wp = document.querySelector('.word-page');
+    if (!wp || !w) return;
+    const list = wp.querySelectorAll(`.mw[data-v="${vk}"]`);
+    const el = list[w - 1];
+    if (!el) return;
+    const wr = el.getBoundingClientRect();
+    const pr = wp.getBoundingClientRect();
+    if (wr.top < pr.top + 80 || wr.bottom > pr.bottom - 80) {
+      const top = wp.scrollTop + (wr.top - pr.top) - wp.clientHeight / 2 + wr.height / 2;
+      wp.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+  }
+
   function focusAyah(vk) {
     const wp = document.querySelector('.word-page');
     if (!wp) return;
     const ayahs = [...wp.querySelectorAll('.wp-ayah')];
     if (!ayahs.length) return;
     const target = ayahs.find((a) => a.dataset.vk === vk) || ayahs[0];
+    const changed = target.dataset.vk !== wp.dataset.focusVk;
     ayahs.forEach((a) => { a.style.display = a === target ? '' : 'none'; });
-    wp.scrollTop = 0;
+    if (changed) { wp.dataset.focusVk = target.dataset.vk; wp.scrollTop = 0; }
   }
 
   window.AlKalamWordPage = { apply, clear, focus: focusAyah };
@@ -141,7 +156,9 @@
     const wp = document.querySelector('.word-page');
     if (wp && window.AlKalamStudy && window.AlKalamStudy.currentAyah) {
       const vk = window.AlKalamStudy.currentAyah();
+      const w = window.AlKalamStudy.currentWord ? window.AlKalamStudy.currentWord() : 0;
       if (vk) {
+        ensureWord(vk, w);
         const cur = wp.querySelector('.wp-ayah[data-vk="' + vk + '"]');
         if (cur && cur.style.display === 'none') focusAyah(vk);
       }

@@ -64,9 +64,12 @@
     const list = wp.querySelectorAll(`.mw[data-v="${vk}"]`);
     const el = list[w - 1] || wp.querySelector(`.wp-ayah[data-vk="${vk}"]`);
     if (!el) return;
-    const ay = el.closest('.wp-ayah') || el;
-    const top = ay.offsetTop - wp.clientHeight / 3;
-    wp.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    const wr = el.getBoundingClientRect();
+    const pr = wp.getBoundingClientRect();
+    if (wr.top < pr.top + 80 || wr.bottom > pr.bottom - 80) {
+      const target = wp.scrollTop + (wr.top - pr.top) - wp.clientHeight / 2 + wr.height / 2;
+      wp.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+    }
   }
 
   function scrollParentOf(el) {
