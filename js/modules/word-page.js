@@ -79,10 +79,14 @@
       </div>`);
     }
     const zoom = Math.round((Number(state().wpZoom) || 1.2) * 100);
-    return `<div class="wp-page" style="--wp-scale:${(Number(state().wpZoom) || 1.2)}">
+    const style = state().wpStyle === 'kartu' ? 'kartu' : 'polos';
+    return `<div class="wp-page style-${style}" style="--wp-scale:${(Number(state().wpZoom) || 1.2)}">
       <div class="wp-bar"><span class="wp-title">Halaman ${pageInfo.page} · Qur'an per kata</span>
-        <span class="wp-zoom"><button type="button" data-wp-zoom="-1" aria-label="Perkecil">A−</button>
-        <b>${zoom}%</b><button type="button" data-wp-zoom="1" aria-label="Perbesar">A+</button></span>
+        <span class="wp-controls">
+          <span class="wp-style"><button type="button" data-wp-style="polos" class="${style === 'polos' ? 'on' : ''}">Polos</button><button type="button" data-wp-style="kartu" class="${style === 'kartu' ? 'on' : ''}">Kartu</button></span>
+          <span class="wp-zoom"><button type="button" data-wp-zoom="-1" aria-label="Perkecil">A−</button>
+          <b>${zoom}%</b><button type="button" data-wp-zoom="1" aria-label="Perbesar">A+</button></span>
+        </span>
       </div>${parts.join('') || '<div class="wp-empty">Data kata belum tersedia.</div>'}</div>`;
   }
 
@@ -133,6 +137,7 @@
     const target = focusVk || (info.verses && info.verses[0] ? `${info.verses[0].surah}:${info.verses[0].ayah}` : '');
     focusAyah(target);
     applyZoom();
+    applyStyle();
   }
 
   function applyZoom() {
@@ -186,7 +191,24 @@
     if (info && Number(info.page) !== currentPage) await renderForPage(Number(info.page), vk);
   }
 
+  function applyStyle() {
+    const wp = document.querySelector('.word-page');
+    if (!wp) return;
+    const st = state();
+    const style = st.wpStyle === 'kartu' ? 'kartu' : 'polos';
+    wp.classList.remove('style-polos', 'style-kartu');
+    wp.classList.add(`style-${style}`);
+    wp.querySelectorAll('[data-wp-style]').forEach((b) => b.classList.toggle('on', b.dataset.wpStyle === style));
+  }
+
   document.addEventListener('click', (e) => {
+    const sb = e.target.closest('[data-wp-style]');
+    if (sb) {
+      const st = state();
+      if (st) { st.wpStyle = sb.dataset.wpStyle === 'kartu' ? 'kartu' : 'polos'; try { window.AlKalam.saveSettings && window.AlKalam.saveSettings(); } catch {} }
+      applyStyle();
+      return;
+    }
     const b = e.target.closest('[data-wp-zoom]');
     if (!b) return;
     const st = state();

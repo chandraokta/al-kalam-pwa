@@ -41,6 +41,7 @@
     karaoke: true,
     pageView: 'madani',
     wpZoom: 1.2,
+    wpStyle: 'polos',
     qari: 'alafasy',
     segments: null,          // penanda waktu per kata untuk ayat yang diputar
     autoPlayNext: true,
@@ -211,7 +212,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-11-29-modul64';
+  const BUILD = '2026-11-29-modul65';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -650,6 +651,7 @@
       karaoke: state.karaoke !== false,
       pageView: state.pageView === 'perkata' ? 'perkata' : 'madani',
       wpZoom: Number(state.wpZoom) || 1.2,
+      wpStyle: state.wpStyle === 'kartu' ? 'kartu' : 'polos',
       pageMode: state.pageMode,
       mushaf: state.mushaf,
       fontSizeArabic: state.fontSizeArabic,

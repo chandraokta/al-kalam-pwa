@@ -3012,3 +3012,15 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .word-page .wp-words { gap: calc(14px * var(--wp-scale)) calc(20px * var(--wp-scale)); align-items: flex-start; }
 .word-page .wp-word .wp-ar { line-height: 1.5; }
 .word-page .wp-word .wp-mn { margin-top: 2px; opacity: .85; }
+
+/* gaya Kartu untuk per-kata */
+.word-page.style-kartu .wp-word {
+  background: rgba(127,209,165,.12); border: 1px solid rgba(127,209,165,.35);
+  border-radius: 10px; padding: calc(6px * var(--wp-scale)) calc(10px * var(--wp-scale));
+}
+.word-page.style-kartu .wp-word.mt-hl { background: rgba(147,112,219,.32); }
+.word-page.style-kartu .wp-word.mt-word { background: rgba(64,209,165,.45); }
+.word-page .wp-controls { display: flex; align-items: center; gap: 10px; }
+.word-page .wp-style { display: inline-flex; border: 1px solid rgba(120,100,50,.3); border-radius: 8px; overflow: hidden; }
+.word-page .wp-style button { border: none; background: transparent; padding: 4px 10px; cursor: pointer; font-size: .75rem; font-weight: 700; }
+.word-page .wp-style button.on { background: var(--accent-tertiary, #40916c); color: #fff; }
