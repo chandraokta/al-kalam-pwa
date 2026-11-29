@@ -320,7 +320,8 @@
     const mode = window.AlKalamMode ? window.AlKalamMode.get() : '';
     const allowed = mode === 'hafal' || mode === 'murajaah';
     const onMushaf = window.AlKalam.state && window.AlKalam.state.currentView === 'mushaf';
-    if (!m || !m.steps || !onMushaf || !allowed) {
+    const showIdle = onMushaf && mode === 'hafal' && !m;
+    if ((!m || !m.steps) && !showIdle) {
       if (bar) bar.remove();
       document.body.classList.remove('has-session');
       updateResumePill();
@@ -336,9 +337,19 @@
       bar.addEventListener('click', (e) => {
         const b = e.target.closest('[data-sb]');
         if (!b) return;
-        const mm = methodsState().newMem;
-        if (!mm) return;
         const act = b.dataset.sb;
+        const mm = methodsState().newMem;
+        if (act === 'back' && !mm) { document.querySelector('[data-nav="hafal"]')?.click(); return; }
+        if (act === 'page-play') { window.AlKalam.playPageOnce(); return; }
+        if (act === 'pause') { const a = window.AlKalam.audio(); if (a) a.pause(); return; }
+        if (act === 'resume') {
+          const a = window.AlKalam.audio();
+          if (a && a.src) { a.play().catch(() => window.AlKalam.playPageOnce()); }
+          else window.AlKalam.playPageOnce();
+          return;
+        }
+        if (act === 'next-ayah') { window.AlKalam.nextAyah(); return; }
+        if (!mm) return;
         if (act === 'toggle') { window.AlKalamMethodPlayer.play(); }
         else if (act === 'next') {
           const was = !!mm.listening;
@@ -362,6 +373,18 @@
           flash('Sesi disimpan — lanjutkan kapan saja');
         }
       });
+    }
+    if (showIdle) {
+      bar.innerHTML = `
+        <div class="sb-info"><b>Mode Hafal</b><span>Belum ada sesi · putar halaman atau mulai dari kartu hafalan</span></div>
+        <div class="sb-actions">
+          <button class="btn btn-sm btn-primary" data-sb="page-play">Putar halaman</button>
+          <button class="btn btn-sm" data-sb="pause">Jeda</button>
+          <button class="btn btn-sm" data-sb="resume">Lanjut</button>
+          <button class="btn btn-sm" data-sb="next-ayah">Ayat berikut</button>
+          <button class="btn btn-sm" data-sb="back">Kembali</button>
+        </div>`;
+      return;
     }
     const st = m.steps[m.step] || {};
     const label = `${st.surah}:${st.from}${st.to !== st.from ? '-' + st.to : ''}`;
