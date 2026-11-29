@@ -206,7 +206,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-11-29-modul42';
+  const BUILD = '2026-11-29-modul44';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -3025,9 +3025,9 @@
       renderPage(state.currentPage);
     });
     if (!state.localeInit) {
-      const pick = pickLocaleTranslation(qul, navigator.language || 'en');
-      state.translationSlug = pick.slug;
-      state.translationLang = pick.lang;
+      // Antarmuka berbahasa Indonesia: default terjemahan Indonesia.
+      state.translationSlug = 'indo';
+      state.translationLang = 'id';
       state.localeInit = true;
       saveSettings();
     }

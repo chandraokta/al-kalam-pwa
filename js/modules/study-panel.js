@@ -80,7 +80,13 @@
       const lang = (window.AlKalam && window.AlKalam.wordTranslationLang) ? window.AlKalam.wordTranslationLang() : 'en';
       const trMap = lang === 'en' ? null : await loadWordTr(vk, lang);
       const dir = ['ur', 'ar', 'fa', 'ps'].includes(lang) ? 'rtl' : 'ltr';
-      const translit = list.map((w) => w.tl || '').filter(Boolean).join(' ');
+      let translit = list.map((w) => w.tl || '').filter(Boolean).join(' ');
+      if (lang === 'id' && window.AlKalam && window.AlKalam.DataManager) {
+        try {
+          const t = await window.AlKalam.DataManager.getTranslation(vk, 'translit_id');
+          if (t) translit = t;
+        } catch {}
+      }
       const chips = list.map((w, i) => {
         const mean = (trMap && trMap[i + 1]) || w.tr || '';
         return `<div class="sp-word sp-word-lg" data-w="${i + 1}">
