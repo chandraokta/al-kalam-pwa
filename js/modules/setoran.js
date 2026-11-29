@@ -34,6 +34,7 @@
     return `<div class="hifz-card">
       <strong class="hifz-title">Setoran tersembunyi (disimak)</strong>
       <span class="hifz-muted">Teks hafalan disembunyikan. Bacalah dari hafalan — kata akan terbuka bila bacaan sesuai. Disimak oleh Tilawa di perangkat (audio tidak dikirim).</span>
+      <span class="hifz-muted" style="color:#e0b341">Sebelum mulai: <b>aktifkan speaker</b> (perangkat ini atau perangkat lain) dan <b>izinkan mikrofon</b> saat diminta browser.</span>
       <div class="hifz-actions" style="margin-top:8px">
         <button class="btn btn-sm${SET.kind === 'session' ? ' btn-primary' : ''}" data-set-kind="session">Sesi hafalan</button>
         <button class="btn btn-sm${SET.kind === 'ayat' ? ' btn-primary' : ''}" data-set-kind="ayat">Pilih ayat</button>
@@ -50,11 +51,13 @@
       <div class="hifz-muted" style="margin-top:6px">Target: <b id="setTargetLabel">${H.esc(targetLabel(SET.target))}</b></div>
       <div class="hifz-actions" style="margin-top:8px">
         <button class="btn btn-sm btn-primary" data-set-start>Mulai setoran</button>
-        <button class="btn btn-sm" data-set-speaker>Mode speaker (uji)</button>
+        <button class="btn btn-sm" data-set-speaker>Uji speaker (putar ayat)</button>
         <button class="btn btn-sm" data-set-stop hidden>Hentikan</button>
         <button class="btn btn-sm" data-set-back>Kembali</button>
       </div>
       <span class="hifz-muted" id="setStatus">Siap.</span>
+      <span class="hifz-muted" id="setMic">Mikrofon: belum diminta.</span>
+      <span class="hifz-muted" id="setSpeaker">Speaker: belum diputar.</span>
     </div>
     <div class="hifz-card">
       <span class="hifz-k">Setoran ke guru</span>
@@ -101,6 +104,78 @@
       label: `Murajaah ${key} · ${pages.length} halaman`,
       kind: 'murajaah',
     };
+  }
+
+  async function ensureMic() {
+    const el = document.getElementById('setMic');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (el) el.textContent = 'Mikrofon: tidak didukung browser ini.';
+      return false;
+    }
+    if (el) el.textContent = 'Mikrofon: menunggu izin browser… (klik “Izinkan”)';
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((t) => t.stop());
+      if (el) el.textContent = 'Mikrofon: diizinkan ✓ — speaker siap menyimak.';
+      return true;
+    } catch (err) {
+      const blocked = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
+      if (el) el.textContent = blocked
+        ? 'Mikrofon: DIBLOKIR. Klik ikon kunci/mikrofon di address bar → Izinkan, lalu mulai lagi.'
+        : `Mikrofon: gagal (${err.name || err.message}). Periksa perangkat input.`;
+      return false;
+    }
+  }
+
+  async function playTargetThroughSpeaker(target) {
+    try {
+      const { DataManager } = window.AlKalam;
+      const qari = (window.AlKalam.state && window.AlKalam.state.qari) || 'alafasy';
+      if (!window.AlKalam.state.qul) {
+        const q = await DataManager.getQul(qari);
+        if (q) window.AlKalam.state.qul = q;
+      }
+      const url = DataManager.getSurahAudioUrl(target.surah, qari);
+      if (!url) return;
+      const a = new Audio(url);
+      SET.testAudio = a;
+      a.preload = 'auto';
+      let ayah = target.from;
+      const playAyah = async () => {
+        const t = window.AlKalam.ayahTimes(`${target.surah}:${ayah}`);
+        if (!t || ayah > target.to) { try { a.pause(); } catch {} return; }
+        const at = Math.max(0, t.from / 1000 + 0.01);
+        try { a.currentTime = at; } catch { /* abaikan */ }
+        await new Promise((resolve) => {
+          if (Math.abs(a.currentTime - at) < 0.2) return resolve();
+          const done = () => resolve();
+          a.addEventListener('seeked', done, { once: true });
+          setTimeout(done, 1500);
+        });
+        a.play().catch(() => {});
+        const stopAt = () => {
+          if (a.currentTime * 1000 >= t.to - 60) {
+            a.removeEventListener('timeupdate', stopAt);
+            ayah += 1;
+            if (ayah <= target.to) setTimeout(playAyah, 120); else a.pause();
+          }
+        };
+        a.addEventListener('timeupdate', stopAt);
+      };
+      await new Promise((resolve) => {
+        if (a.readyState >= 3) return resolve();
+        const done = () => resolve();
+        a.addEventListener('canplay', done, { once: true });
+        a.addEventListener('loadeddata', done, { once: true });
+        setTimeout(done, 8000);
+      });
+      playAyah();
+      const sp = document.getElementById('setSpeaker');
+      if (sp) sp.textContent = `Speaker: memutar ${target.surah}:${target.from}–${target.to} dari perangkat ini.`;
+      setStatus('Speaker aktif — ayat diputar; komputer menyimak lewat mikrofon.');
+    } catch (err) {
+      setStatus(`Speaker gagal: ${String(err.message || err)}`);
+    }
   }
 
   async function resolveTarget() {
@@ -160,7 +235,7 @@
     SET.els = new Map();
   }
 
-  async function start(targetOverride) {
+  async function start(targetOverride, opts = {}) {
     const target = targetOverride || await resolveTarget();
     if (!target) { setStatus('Target setoran belum valid.'); return false; }
     SET.target = target;
@@ -191,6 +266,8 @@
     const btnStop = document.querySelector('[data-set-stop]');
     if (btnStop) btnStop.hidden = false;
     setStatus(`Menyiapkan Tilawa… (${SET.total} kata disembunyikan · target ${targetLabel(target)})`);
+    if (opts.speaker) playTargetThroughSpeaker(target);
+    ensureMic();
     const verses = [...perVerse.keys()].map((vk) => {
       const [s, a] = vk.split(':').map(Number);
       return { surah: s, ayah: a };
@@ -269,8 +346,8 @@
     }));
     view.querySelector('[data-set-start]')?.addEventListener('click', () => { start(); });
     view.querySelector('[data-set-speaker]')?.addEventListener('click', async () => {
-      const ok = await start();
-      if (ok) setStatus('Mode speaker aktif — putar bacaan dari speaker/perangkat lain; kata akan terbuka mengikuti bacaan.');
+      const t = SET.target || await resolveTarget();
+      await start(t, { speaker: true });
     });
     view.querySelector('[data-set-stop]')?.addEventListener('click', () => { stop(); });
     view.querySelector('[data-set-back]')?.addEventListener('click', async () => {
@@ -295,7 +372,8 @@
     wrong: (a, b, c) => wrong(Number(a), Number(b), Number(c)),
     stop: () => stop(),
     start: (t) => start(t),
-    state: () => ({ ...SET, els: undefined }),
+    state: () => ({ ...SET, els: undefined, testAudio: undefined }),
+    testAudio: () => SET.testAudio,
     target: () => SET.target,
   };
 
