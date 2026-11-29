@@ -2938,3 +2938,11 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
   box-shadow: 0 2px 0 rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.18);
 }
 #sessionBar .sb-actions .btn-primary:hover { background: #4aa87d; }
+
+/* label kartu hafalan lebih tegas terbaca */
+.hifz-k { font-weight: 700; color: var(--text-secondary); font-size: .8rem; }
+.scope-summary .hifz-k {
+  font-size: 1rem; font-weight: 800; letter-spacing: .01em;
+  color: var(--text-primary); text-transform: none;
+}
+.scope-summary .hifz-v { font-size: 1.45rem; font-weight: 800; }
