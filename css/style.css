@@ -3024,3 +3024,16 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .word-page .wp-style { display: inline-flex; border: 1px solid rgba(120,100,50,.3); border-radius: 8px; overflow: hidden; }
 .word-page .wp-style button { border: none; background: transparent; padding: 4px 10px; cursor: pointer; font-size: .75rem; font-weight: 700; }
 .word-page .wp-style button.on { background: var(--accent-tertiary, #40916c); color: #fff; }
+
+/* versi Madani: baris-baris seperti halaman mushaf */
+.word-page .wp-lines { display: flex; flex-direction: column; gap: calc(2px * var(--wp-scale)); margin-top: 6px; }
+.word-page .wp-line { display: flex; flex-direction: row; justify-content: flex-start;
+  align-items: flex-start; gap: calc(10px * var(--wp-scale)); padding: calc(2px * var(--wp-scale)) 0;
+  border-bottom: 1px dashed rgba(120,100,50,.12); }
+.word-page.version-madani .wp-word { background: transparent; border: none; padding: 0 1px; }
+.word-page.version-madani .wp-word.mt-hl { background: rgba(147,112,219,.22); }
+.word-page.version-madani .wp-word.mt-word { background: rgba(64,209,165,.35); }
+.word-page.version-madani .wp-word .wp-mn { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.word-page .wp-version { display: inline-flex; border: 1px solid rgba(120,100,50,.3); border-radius: 8px; overflow: hidden; }
+.word-page .wp-version button { border: none; background: transparent; padding: 4px 10px; cursor: pointer; font-size: .75rem; font-weight: 700; }
+.word-page .wp-version button.on { background: var(--accent-tertiary, #40916c); color: #fff; }
