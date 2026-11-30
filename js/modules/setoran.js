@@ -14,9 +14,41 @@
   const SET = {
     active: false, total: 0, open: 0, wrong: 0, els: new Map(),
     page: 0, target: null, kind: 'session',
+    rec: false, recStart: 0, recTimer: null,
   };
 
   function init(hooks) { H = hooks; }
+
+  function fmtRec(ms) {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  }
+
+  function setRecUi(mode, label) {
+    const box = document.getElementById('setRec');
+    const lab = document.getElementById('setRecLabel');
+    const tim = document.getElementById('setRecTime');
+    if (!box) return;
+    box.hidden = mode === 'off';
+    box.classList.toggle('live', mode === 'live');
+    if (lab) lab.textContent = label || (mode === 'live' ? 'MEREKAM' : 'MENYIAPKAN…');
+    if (mode === 'off') {
+      if (SET.recTimer) { clearInterval(SET.recTimer); SET.recTimer = null; }
+      SET.rec = false;
+      if (tim) tim.textContent = '00:00';
+      return;
+    }
+    if (!SET.rec) {
+      SET.rec = true;
+      SET.recStart = Date.now();
+      if (SET.recTimer) clearInterval(SET.recTimer);
+      SET.recTimer = setInterval(() => {
+        const el = document.getElementById('setRecTime');
+        if (el) el.textContent = fmtRec(Date.now() - SET.recStart);
+      }, 500);
+    }
+    if (tim) tim.textContent = fmtRec(Date.now() - SET.recStart);
+  }
 
   function setStatus(msg) {
     const el = document.getElementById('setStatus');
@@ -50,11 +82,12 @@
       </div>
       <div class="hifz-muted" style="margin-top:6px">Target: <b id="setTargetLabel">${H.esc(targetLabel(SET.target))}</b></div>
       <div class="hifz-actions" style="margin-top:8px">
-        <button class="btn btn-sm btn-primary" data-set-start>Mulai setoran</button>
+        <button class="btn btn-sm btn-primary" data-set-start>🎙 Mulai merekam</button>
         <button class="btn btn-sm" data-set-speaker>Uji speaker (putar ayat)</button>
         <button class="btn btn-sm" data-set-stop hidden>Hentikan</button>
         <button class="btn btn-sm" data-set-back>Kembali</button>
       </div>
+      <span class="set-rec" id="setRec" hidden><i></i> <b id="setRecLabel">MENYIAPKAN…</b> · <span id="setRecTime">00:00</span></span>
       <span class="hifz-muted" id="setStatus">Siap.</span>
       <span class="hifz-muted" id="setMic">Mikrofon: belum diminta.</span>
       <span class="hifz-muted" id="setSpeaker">Speaker: belum diputar.</span>
@@ -261,11 +294,13 @@
     if (!SET.total) { setStatus('Tidak ada kata pada target ini.'); return false; }
     document.querySelectorAll('.scan-sheet').forEach((s) => s.classList.add('set-hidden'));
     SET.active = true;
+    setRecUi('prep', 'MENYIAPKAN…');
     if (window.AlKalamMode) window.AlKalamMode.set('setoran');
     if (window.AlKalamAudioLock) window.AlKalamAudioLock.acquire('setoran', () => { stop(); });
     const btnStop = document.querySelector('[data-set-stop]');
     if (btnStop) btnStop.hidden = false;
     setStatus(`Menyiapkan Tilawa… (${SET.total} kata disembunyikan · target ${targetLabel(target)})`);
+    setRecUi('prep', 'MENYIAPKAN…');
     if (opts.speaker) playTargetThroughSpeaker(target);
     ensureMic();
     const verses = [...perVerse.keys()].map((vk) => {
@@ -289,7 +324,8 @@
           if (e.state === 'confirmed' && e.location) wrong(e.location.surah, e.location.ayah, e.location.word);
         },
         onState: (s, msg) => {
-          if (s === 'error') setStatus(`Menyimak tidak aktif: ${msg}. Kata bisa dibuka manual dengan mengetuk.`);
+          if (s === 'listening') setRecUi('live', 'MEREKAM');
+          if (s === 'error') { setRecUi('prep', 'GAGAL'); setStatus(`Menyimak tidak aktif: ${msg}. Kata bisa dibuka manual dengan mengetuk.`); }
         },
       });
       if (!res.ok) setStatus(`Menyimak tidak aktif (${res.reason || res.error || 'mikrofon'}). Kata bisa dibuka manual dengan mengetuk.`);
@@ -301,6 +337,7 @@
   }
 
   async function stop() {
+    setRecUi('off');
     if (window.AlKalamAudioLock) window.AlKalamAudioLock.release('setoran');
     if (window.AlKalamMode) window.AlKalamMode.set('hafal');
     try { await window.AlKalamTilawa.stop(); } catch { /* abaikan */ }

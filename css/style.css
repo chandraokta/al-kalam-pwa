@@ -3043,3 +3043,12 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 /* versi Biasa: halaman berisi banyak ayat, bukan satu layar */
 .word-page.version-biasa .wp-ayah { margin: 0; padding: 16px 0; }
 .word-page.version-biasa .wp-tr { margin-bottom: 14px; line-height: 1.5; }
+
+/* indikator merekam setoran */
+.set-rec { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+  font-weight: 800; font-size: .8rem; color: #ff6b6b; }
+.set-rec[hidden] { display: none; }
+.set-rec i { width: 10px; height: 10px; border-radius: 50%; background: #ff6b6b;
+  animation: setrec 1s ease-in-out infinite; }
+.set-rec.live { color: #ff3b3b; }
+@keyframes setrec { 0%,100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
