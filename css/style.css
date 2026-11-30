@@ -3052,3 +3052,13 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
   animation: setrec 1s ease-in-out infinite; }
 .set-rec.live { color: #ff3b3b; }
 @keyframes setrec { 0%,100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
+
+/* konfirmasi keluar mode menghafal */
+.confirm-back { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.55);
+  display: flex; align-items: center; justify-content: center; padding: 20px; }
+.confirm-card { background: var(--bg-card); color: var(--text-primary); max-width: 420px; width: 100%;
+  border: 1px solid var(--border-color); border-radius: 14px; padding: 18px;
+  box-shadow: 0 24px 60px -30px rgba(0,0,0,.6); }
+.confirm-card strong { font-size: 1.05rem; display: block; margin-bottom: 8px; }
+.confirm-card p { color: var(--text-secondary); font-size: .9rem; margin: 0 0 14px; }
+.confirm-actions { display: flex; gap: 10px; justify-content: flex-end; }

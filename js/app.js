@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-11-29-modul73';
+  const BUILD = '2026-11-29-modul74';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -4014,10 +4014,37 @@
 
     // Drawer
     // Navigasi bawah: Baca / Hafal / Murajaah / Lainnya
+    function askLeaveHafal(onLeave) {
+      const ov = document.createElement('div');
+      ov.className = 'confirm-back';
+      ov.innerHTML = `<div class="confirm-card" role="dialog" aria-modal="true">
+        <strong>Keluar dari mode menghafal?</strong>
+        <p>Sesi hafalan sedang berjalan. Jika keluar, sesi dijeda dan bisa dilanjutkan nanti.</p>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-sm" data-cancel>Tetap menghafal</button>
+          <button type="button" class="btn btn-sm btn-primary" data-leave>Keluar</button>
+        </div></div>`;
+      document.body.appendChild(ov);
+      ov.querySelector('[data-cancel]').addEventListener('click', () => ov.remove());
+      ov.querySelector('[data-leave]').addEventListener('click', () => {
+        ov.remove();
+        try { window.AlKalamMethodPlayer && window.AlKalamMethodPlayer.stop(); } catch { /* abaikan */ }
+        onLeave();
+      });
+    }
+
     document.querySelectorAll('[data-nav]').forEach((b) => {
       b.addEventListener('click', () => {
         const nav = b.dataset.nav;
         if (nav === 'lainnya') { openDrawer(); return; }
+        const m = window.AlKalamHifz && window.AlKalamHifz.state && window.AlKalamHifz.state.methods;
+        const hasSession = !!(m && m.newMem);
+        if (nav !== 'hafal' && window.AlKalamMode && window.AlKalamMode.get() === 'hafal' && hasSession) {
+          if (!b.dataset.leaveOk) {
+            askLeaveHafal(() => { b.dataset.leaveOk = '1'; b.click(); delete b.dataset.leaveOk; });
+            return;
+          }
+        }
         if (nav === 'mushaf') { window.AlKalamMode?.set('baca'); showView('mushaf'); return; }
         window.AlKalamMode?.set(nav === 'hafal' ? 'hafal' : 'murajaah');
         showView('hifz');
