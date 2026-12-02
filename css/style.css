@@ -3062,3 +3062,11 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .confirm-card strong { font-size: 1.05rem; display: block; margin-bottom: 8px; }
 .confirm-card p { color: var(--text-secondary); font-size: .9rem; margin: 0 0 14px; }
 .confirm-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* kontrol A-/A+ tetap terlihat saat halaman per-kata digulir */
+.word-page .wp-title-row { position: sticky; top: 0; z-index: 9;
+  background: #fbf6e9; padding: 4px 0 6px; margin: 0 0 2px;
+  border-bottom: 1px solid rgba(120,100,50,.18); }
+[data-theme="dark"] .word-page .wp-title-row { background: #141a17;
+  border-bottom-color: rgba(127,209,165,.18); }
+.word-page .wp-bar { gap: 8px; flex-wrap: wrap; }
