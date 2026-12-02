@@ -15,7 +15,7 @@
  * Audio tidak dikirim ke server (on-device, model ONNX di Cache API).
  */
 (function () {
-  const CDN = 'https://esm.sh/@tilawa/core@next/web';
+  const CDN = 'https://esm.sh/@tilawa/core@next/web?deps=onnxruntime-web@1.30.0';
   let mod = null;
   let engine = null;
   let loading = null;
