@@ -29,6 +29,7 @@
     loading = (async () => {
       mod = await import(CDN);
       engine = await mod.createTilawa({
+        tier: 'lite',
         onProgress: (p) => { if (handlers.onProgress) handlers.onProgress(p); },
       });
       return engine;

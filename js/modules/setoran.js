@@ -145,18 +145,19 @@
       if (el) el.textContent = 'Mikrofon: tidak didukung browser ini.';
       return false;
     }
-    if (el) el.textContent = 'Mikrofon: menunggu izin browser… (klik “Izinkan”)';
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.getTracks().forEach((t) => t.stop());
-      if (el) el.textContent = 'Mikrofon: diizinkan ✓ — speaker siap menyimak.';
+      if (navigator.permissions && navigator.permissions.query) {
+        const p = await navigator.permissions.query({ name: 'microphone' });
+        if (el) el.textContent = p.state === 'granted'
+          ? 'Mikrofon: diizinkan ✓ — Tilawa akan menyimak.'
+          : p.state === 'denied'
+            ? 'Mikrofon: DIBLOKIR. Klik ikon kunci/mikrofon di address bar → Izinkan.'
+            : 'Mikrofon: menunggu izin browser… (klik “Izinkan” pada dialog berikutnya)';
+      } else if (el) el.textContent = 'Mikrofon: akan diminta oleh Tilawa saat mulai.';
       return true;
-    } catch (err) {
-      const blocked = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
-      if (el) el.textContent = blocked
-        ? 'Mikrofon: DIBLOKIR. Klik ikon kunci/mikrofon di address bar → Izinkan, lalu mulai lagi.'
-        : `Mikrofon: gagal (${err.name || err.message}). Periksa perangkat input.`;
-      return false;
+    } catch {
+      if (el) el.textContent = 'Mikrofon: akan diminta oleh Tilawa saat mulai.';
+      return true;
     }
   }
 
@@ -335,7 +336,10 @@
         toAyah: sameSurah ? last.ayah : undefined,
         onProgress: (p) => setStatus(`Mengunduh model ${Math.round((p.fraction || 0) * 100)}%…`),
         onPosition: (e) => {
-          const w = e.observed && e.observed[0] && e.observed[0].word;
+          // memorization: pakai expected (kata yang seharusnya dibaca),
+          // fallback observed hanya saat locked.
+          const w = e.expected || (e.state === 'locked' && e.observed && e.observed[0] && e.observed[0].word)
+            || (e.observed && e.observed[0] && e.observed[0].word);
           if (w) reveal(w.surah, w.ayah, w.word);
         },
         onChecker: (e) => {
@@ -394,6 +398,12 @@
 
   function bind(view) {
     fillTargets(view);
+    // siapkan model di latar agar mulai merekam tidak menunggu unduhan
+    if (window.AlKalamTilawa && window.AlKalamTilawa.ensure) {
+      window.AlKalamTilawa.ensure().then(() => {
+        if (!SET.active) setStatus('Model siap — tekan Mulai merekam.');
+      }).catch(() => { /* diamkan; error muncul saat mulai */ });
+    }
     view.querySelectorAll('[data-set-kind]').forEach((b) => b.addEventListener('click', () => {
       SET.kind = b.dataset.setKind;
       syncKindUi(view);
