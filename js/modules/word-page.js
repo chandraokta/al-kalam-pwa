@@ -127,6 +127,25 @@
     if (lab) lab.textContent = `${Math.round(z * 100)}%`;
   }
 
+  function guardPageClicks(wp) {
+    if (!wp || wp.dataset.guarded) return;
+    wp.dataset.guarded = '1';
+    wp.addEventListener('click', (e) => {
+      // jangan biarkan klik di halaman per-kata mengaktifkan halaman sebelah
+      e.stopPropagation();
+      const b = e.target.closest('[data-wp-zoom]');
+      if (!b) return;
+      e.preventDefault();
+      const st = state();
+      if (!st) return;
+      st.wpZoom = Math.min(2.2, Math.max(0.8, (Number(st.wpZoom) || 1.2) + (Number(b.dataset.wpZoom) || 0) * 0.1));
+      try { window.AlKalam.saveSettings(); } catch {}
+      applyZoom();
+    }, true);
+    wp.addEventListener('dblclick', (e) => e.stopPropagation(), true);
+    wp.addEventListener('pointerdown', (e) => e.stopPropagation(), true);
+  }
+
   async function renderForPage(page, focusVk) {
     const info = (await getPages()).find((p) => Number(p.page) === page);
     if (!info) return;
@@ -154,6 +173,7 @@
       target.appendChild(wp);
     }
     wp.innerHTML = await buildHtml(info);
+    guardPageClicks(wp);
     currentPage = Number(page);
     const targetVk = focusVk || (info.verses && info.verses[0] ? `${info.verses[0].surah}:${info.verses[0].ayah}` : '');
     focusAyah(targetVk);
