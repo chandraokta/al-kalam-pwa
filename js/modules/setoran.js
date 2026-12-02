@@ -17,7 +17,7 @@
     rec: false, recStart: 0, recTimer: null,
   };
 
-  function init(hooks) { H = hooks; }
+  function init(hooks) { H = hooks; ensureHud(); }
 
   function fmtRec(ms) {
     const total = Math.max(0, Math.floor(ms / 1000));
@@ -211,6 +211,24 @@
     }
   }
 
+  async function pageTarget() {
+    try {
+      const page = H.getPage();
+      const pm = await H.getPageMap();
+      const info = pm.find((x) => Number(x.page) === Number(page));
+      const verses = (info && info.verses) || [];
+      if (!verses.length) return null;
+      const surahs = [...new Set(verses.map((v) => Number(v.surah)))];
+      const same = surahs.length === 1;
+      return {
+        surah: same ? surahs[0] : verses[0].surah,
+        from: same ? Math.min(...verses.map((v) => Number(v.ayah))) : verses[0].ayah,
+        to: same ? Math.max(...verses.map((v) => Number(v.ayah))) : verses[0].ayah,
+        label: `Halaman ${page}`, kind: 'murajaah', pages: [page], verses,
+      };
+    } catch { return null; }
+  }
+
   async function resolveTarget() {
     if (SET.kind === 'ayat') {
       const surah = Number(document.getElementById('setSurah')?.value) || 1;
@@ -224,7 +242,7 @@
       if (!key) { setStatus('Pilih sesi murajaah dulu'); return null; }
       return murajaahTarget(key);
     }
-    return sessionTarget();
+    return (await sessionTarget()) || pageTarget();
   }
 
   function collectWords(filter) {
@@ -402,6 +420,53 @@
     });
     // target awal
     sessionTarget().then((t) => { SET.target = t; const el = view.querySelector('#setTargetLabel'); if (el) el.textContent = targetLabel(t); });
+  }
+
+  function ensureHud() {
+    if (document.getElementById('setoranHud')) return;
+    const hud = document.createElement('div');
+    hud.id = 'setoranHud';
+    hud.className = 'setoran-hud';
+    hud.hidden = true;
+    hud.innerHTML = `<div class="sh-info"><b id="shLabel">Setoran</b>
+        <span id="shStatus">Siap</span></div>
+      <div class="sh-actions">
+        <button type="button" class="btn btn-sm btn-primary" data-sh-toggle>🎙 Mulai merekam</button>
+        <button type="button" class="btn btn-sm" data-sh-open>Tab setoran</button>
+      </div>`;
+    document.body.appendChild(hud);
+    hud.querySelector('[data-sh-toggle]').addEventListener('click', async () => {
+      if (SET.active) { await stop(); }
+      else { await start(); }
+    });
+    hud.querySelector('[data-sh-open]').addEventListener('click', () => {
+      document.querySelector('[data-nav="hafal"]')?.click();
+      setTimeout(() => document.querySelector('[data-hafal-sub="setoran"]')?.click(), 300);
+    });
+    setInterval(updateHud, 500);
+  }
+
+  function updateHud() {
+    const hud = document.getElementById('setoranHud');
+    if (!hud) return;
+    const mode = window.AlKalamMode ? window.AlKalamMode.get() : '';
+    const stt = window.AlKalam && window.AlKalam.state;
+    const show = mode === 'setoran' || SET.active || (mode === 'hafal' && stt && stt.currentView === 'mushaf');
+    hud.hidden = !show;
+    if (!show) return;
+    const label = document.getElementById('shLabel');
+    const status = document.getElementById('shStatus');
+    const btn = hud.querySelector('[data-sh-toggle]');
+    if (label) label.textContent = SET.target ? targetLabel(SET.target) : 'Setoran';
+    const raw = (document.getElementById('setStatus')?.textContent || '').trim();
+    const problem = /tidak aktif|gagal|DIBLOKIR|diblokir/i.test(raw);
+    if (status) status.textContent = SET.active
+      ? (problem ? `Terbuka ${SET.open}/${SET.total} · ${raw.slice(0, 90)}` : `Terbuka ${SET.open}/${SET.total} kata · salah ${SET.wrong}`)
+      : (raw || 'Siap');
+    if (btn) {
+      btn.textContent = SET.active ? '⏹ Hentikan' : '🎙 Mulai merekam';
+      btn.classList.toggle('btn-primary', !SET.active);
+    }
   }
 
   window.AlKalamSetoran = {

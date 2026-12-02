@@ -3070,3 +3070,15 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 [data-theme="dark"] .word-page .wp-title-row { background: #141a17;
   border-bottom-color: rgba(127,209,165,.18); }
 .word-page .wp-bar { gap: 8px; flex-wrap: wrap; }
+
+/* HUD setoran di tampilan mushaf */
+.setoran-hud { position: fixed; left: 50%; bottom: calc(var(--nav-h, 58px) + 10px);
+  transform: translateX(-50%); z-index: 95; display: flex; align-items: center; gap: 14px;
+  max-width: calc(100vw - 24px); padding: 8px 12px; border-radius: 12px;
+  background: var(--bg-card, #18211c); color: var(--text-primary, #e9efe9);
+  border: 1px solid rgba(127,209,165,.45); box-shadow: 0 18px 40px -24px rgba(0,0,0,.8); }
+.setoran-hud[hidden] { display: none; }
+.setoran-hud .sh-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.setoran-hud .sh-info b { font-size: .78rem; }
+.setoran-hud .sh-info span { font-size: .72rem; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+.setoran-hud .sh-actions { display: flex; gap: 8px; }
