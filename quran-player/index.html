@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qur'an Player — scaffold</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <strong>Qur'an Player</strong>
+    <span class="muted">scaffold dari docs/LOGIKA-PEMUTAR-QURAN.md</span>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="row">
+        <label>Surah <input id="surah" type="number" min="1" max="114" value="2"></label>
+        <label>Dari <input id="from" type="number" min="1" value="6"></label>
+        <label>Sampai <input id="to" type="number" min="1" value="7"></label>
+        <label>Kelompok
+          <select id="group">
+            <option value="2">2</option>
+            <option value="4">4</option>
+            <option value="6">6</option>
+            <option value="8">8</option>
+          </select>
+        </label>
+        <label>Ulangan
+          <select id="repeat">
+            <option value="3">3×</option>
+            <option value="5">5×</option>
+            <option value="10">10×</option>
+            <option value="20" selected>20×</option>
+          </select>
+        </label>
+        <button id="preview" class="primary">Lihat rencana</button>
+      </div>
+      <div id="plan" class="plan muted">Pilih target lalu tekan “Lihat rencana”.</div>
+    </section>
+
+    <section class="card player">
+      <div class="bar">
+        <div id="status">Siap.</div>
+        <div class="actions">
+          <button id="start" class="primary">Mulai</button>
+          <button id="pause">Jeda</button>
+          <button id="next">Langkah berikut</button>
+          <button id="restart">Ulang langkah</button>
+        </div>
+      </div>
+      <div id="meta" class="muted"></div>
+      <div id="sheet" class="sheet" dir="rtl"></div>
+      <div id="translit" class="translit" dir="ltr"></div>
+      <div id="perkata" class="perkata" dir="rtl"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
