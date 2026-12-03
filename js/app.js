@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-03-modul97';
+  const BUILD = '2026-12-04-modul98';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -4625,7 +4625,8 @@
     try {
       const tb = document.querySelector('.mushaf-toolbar');
       const hd = document.querySelector('.app-header');
-      if (tb && hd) hd.appendChild(tb);
+      const right = hd && hd.querySelector('.header-right');
+      if (tb && hd) hd.insertBefore(tb, right || null);
     } catch { /* abaikan */ }
     showBuildTag();
     watchSwUpdate();

@@ -3137,7 +3137,10 @@ body { padding-bottom: 0 !important; }
 
 /* toolbar mushaf dipindah ke header */
 #pageNav { display: none !important; }
-.app-header { flex-wrap: wrap; row-gap: 0; }
-.app-header .mushaf-toolbar { order: 20; flex: 1 0 100%; margin: 0; border-top: 1px solid var(--border-color);
-  border-radius: 0; padding: 6px 10px; background: var(--bg-secondary); justify-content: space-between; }
-.app-header .mushaf-toolbar .toolbar-group { flex-wrap: wrap; }
+.app-header { flex-wrap: nowrap; overflow-x: auto; height: auto; gap: 6px; }
+.app-header .mushaf-toolbar { order: 1; flex: 0 1 auto; min-width: 0; margin: 0; border: 0;
+  border-radius: 0; padding: 0; background: transparent; display: flex; flex-wrap: nowrap;
+  align-items: center; gap: 6px; overflow-x: auto; }
+.app-header .mushaf-toolbar .toolbar-group { flex-wrap: nowrap; flex-shrink: 0; }
+.app-header .mushaf-toolbar .btn, .app-header .mushaf-toolbar select { white-space: nowrap; }
+.app-header .header-right { flex-shrink: 0; }
