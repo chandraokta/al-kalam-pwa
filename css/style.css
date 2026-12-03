@@ -3102,3 +3102,13 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .spot-panel b { font-size: .8rem; color: var(--accent-secondary); }
 .spot-panel span { font-size: .85rem; }
 .spot-actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+
+/* pemilih metode hafalan */
+.method-chooser { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 10px 0 14px; }
+.method-choice { display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
+  padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-color);
+  background: var(--bg-card); color: var(--text-primary); cursor: pointer; text-align: left; }
+.method-choice b { font-size: .9rem; }
+.method-choice span { font-size: .7rem; color: var(--text-muted); }
+.method-choice.on { border-color: var(--accent-tertiary); background: var(--accent-light); }
+@media (max-width: 560px) { .method-chooser { grid-template-columns: 1fr; } }

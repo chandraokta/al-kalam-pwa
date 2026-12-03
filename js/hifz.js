@@ -221,6 +221,8 @@
   let tab = 'hafal';
   let hafalTab = 'hafalan';
   let murajaahTab = 'hariini';
+  let memMethod = (() => { try { return localStorage.getItem('alkalam_mem_method') || '20x'; } catch { return '20x'; } })();
+  function setMemMethod(v) { memMethod = v === 'repeat' ? 'repeat' : '20x'; try { localStorage.setItem('alkalam_mem_method', memMethod); } catch {} }
 
   function pageStatusClass(st) {
     return st === 'lancar' ? 'ok' : st === 'lemah' ? 'bad' : st === 'sedang' ? 'mid' : 'none';
@@ -1738,7 +1740,7 @@
         if (k === 'spot') { startSpotTest(3); return; }
         if (k === 'setoran') { showTab('setoran'); return; }
         if (k === 'murajaah') { document.querySelector('[data-nav="murajaah"]')?.click(); return; }
-        if (k === 'hafal') { showTab('hafal'); document.querySelector('.method-card')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        if (k === 'hafal') { setMemMethod('20x'); showTab('hafal'); setTimeout(() => document.querySelector('.method-card')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250); }
         return;
       }
       const sp = e.target.closest('[data-spot-reveal],[data-spot-ok],[data-spot-no],[data-spot-close]');
@@ -1752,6 +1754,15 @@
     });
   }
 
+  function methodChooserHtml() {
+    const b = (id, title, sub) => `<button type="button" class="method-choice${memMethod === id ? ' on' : ''}" data-mem-method="${id}">
+      <b>${title}</b><span>${sub}</span></button>`;
+    return `<div class="method-chooser">
+      ${b('20x', 'Metode 20× (terstruktur)', 'ayat → gabung → seluruh · unggulan')}
+      ${b('repeat', 'Metode Repeat', 'ulang halaman/rentang · ikuti bacaan')}
+    </div>`;
+  }
+
   // ── Layar 1: Hafal Baru ────────────────────────────────────────────────
   async function renderHafal() {
     await ensureVerseMeta();
@@ -1761,14 +1772,15 @@
     const sub = (id, label) => `<button class="sub-tab${hafalTab === id ? ' active' : ''}" data-hafal-sub="${id}">${label}</button>`;
     let body = '';
     if (hafalTab === 'hafalan') {
-      body = `${await scopeCardHtml()}
-        ${await todayTargetHtml()}
-        ${await methodCardHtml()}
-        ${isPemula() ? '' : `<h3 class="hifz-h">Hafalan bebas (tanpa metode)</h3>${await newHafzCardHtml()}`}`;
+      body = `${methodChooserHtml()}
+        ${memMethod === 'repeat'
+          ? (window.AlKalamRepeat ? window.AlKalamRepeat.html() : '')
+          : `${await scopeCardHtml()}
+             ${await todayTargetHtml()}
+             ${await methodCardHtml()}
+             ${isPemula() ? '' : `<h3 class="hifz-h">Hafalan bebas (tanpa metode)</h3>${await newHafzCardHtml()}`}`}`;
     } else if (hafalTab === 'setoran') {
       body = setoranHtml();
-    } else if (hafalTab === 'repeat') {
-      body = window.AlKalamRepeat ? window.AlKalamRepeat.html() : '';
     } else {
       body = `${raporChartHtml()}${raporHtml()}
         <h3 class="hifz-h">Riwayat hafalan baru</h3>
@@ -1781,7 +1793,7 @@
         <button type="button" class="qb" data-quick="setoran"><b>Setoran</b><span>disimak mic</span></button>
         <button type="button" class="qb" data-quick="spot"><b>Tes kilat</b><span>acak hafalan</span></button>
       </div>
-      <div class="sub-tabs">${sub('hafalan', 'Hafalan')}${sub('repeat', 'Repeat')}${sub('setoran', 'Setoran')}${sub('riwayat', 'Riwayat')}</div>
+      <div class="sub-tabs">${sub('hafalan', 'Hafalan')}${sub('setoran', 'Setoran')}${sub('riwayat', 'Riwayat')}</div>
       ${body}
       <div class="hifz-actions">
         <button class="btn btn-sm" data-goto-tab="scope">Kelola cakupan hafalan</button>
@@ -2818,6 +2830,10 @@ view.querySelector('[data-mt-back]')?.addEventListener('click', () => {
     });
     window.AlKalamSetoranModule?.bind(view);
     window.AlKalamRepeat?.bind(view);
+    view.querySelectorAll('[data-mem-method]').forEach((b) => b.addEventListener('click', () => {
+      setMemMethod(b.dataset.memMethod);
+      render();
+    }));
     view.querySelectorAll('[data-scope-juz]').forEach((b) => {
       b.addEventListener('click', () => {
         const j = Number(b.dataset.scopeJuz);
