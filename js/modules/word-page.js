@@ -174,11 +174,35 @@
     if (mc) mc.style.paddingTop = (bar.offsetHeight || 44) + 8 + 'px';
   }
 
-  function setBarText(text) {
+  function renderTrBar(wp, vk, activeW) {
     const bar = ensureTrBar();
-    bar.textContent = text || '';
+    const ayah = wp.querySelector(`.wp-ayah[data-vk="${vk}"]`);
+    if (!ayah) { bar.textContent = ''; return; }
+    const chips = [...ayah.querySelectorAll('.wp-word')];
+    bar.innerHTML = chips.map((c) => {
+      const w = Number(c.dataset.w);
+      const on = activeW && w === Number(activeW) ? ' class="on"' : '';
+      return `<span${on}>${c.dataset.tl || ''}</span>`;
+    }).join(' ');
     const mc = document.getElementById('mushafContainer');
     if (mc) mc.style.paddingTop = (bar.offsetHeight || 44) + 8 + 'px';
+  }
+
+  function updateTrBar(wp, forceW) {
+    const bar = ensureTrBar();
+    const ayahs = [...wp.querySelectorAll('.wp-ayah')];
+    if (!ayahs.length) { bar.textContent = ''; return; }
+    const top = wp.scrollTop + 60;
+    let active = ayahs[0];
+    for (const a of ayahs) { if (a.offsetTop <= top) active = a; }
+    const vk = active.dataset.vk;
+    if (!vk) return;
+    let w = forceW;
+    if (w == null) {
+      const aw = document.querySelector('.scan-sheet .mw.mt-word');
+      if (aw && aw.dataset.v === vk) w = aw.dataset.w;
+    }
+    renderTrBar(wp, vk, w);
   }
 
   function clearTrBar() {
@@ -264,9 +288,7 @@
     const wp = document.querySelector('.word-page');
     const activeWord = document.querySelector('.scan-sheet .mw.mt-word');
     if (wp && activeWord && activeWord.dataset.w) {
-      const chip = wp.querySelector(`.wp-word[data-v="${activeWord.dataset.v}"][data-w="${activeWord.dataset.w}"]`);
-      if (chip && chip.dataset.tl) setBarText(chip.dataset.tl);
-      else if (wp) updateTrBar(wp);
+      renderTrBar(wp, activeWord.dataset.v, activeWord.dataset.w);
     } else if (wp) updateTrBar(wp);
     if (wp && wp.querySelector(`[data-v="${vk}"]`)) { focusAyah(vk); return; }
     const pages = await getPages();
@@ -288,8 +310,8 @@
     const d = e.detail || {};
     if (d.vk) {
       focusAyah(d.vk); ensureWord(d.vk, d.w);
-      const chip = document.querySelector(`.wp-word[data-v="${d.vk}"][data-w="${d.w}"]`);
-      if (chip && chip.dataset.tl) setBarText(chip.dataset.tl);
+      const wp = document.querySelector('.word-page');
+      if (wp) renderTrBar(wp, d.vk, d.w);
     }
   });
   document.addEventListener('alkalam:method-step', (e) => {

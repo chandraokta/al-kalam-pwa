@@ -3145,3 +3145,5 @@ body.perkata.wp-visible #mushafContainer { padding-top: 60px; }
 body.perkata .word-page .wp-tr { display: none; }
 [data-theme="dark"] #wpTrBar { background: #141a17; color: #e9efe9; border-bottom-color: rgba(127,209,165,.2); }
 
+#wpTrBar .on { color: #0b6b3a; background: rgba(76,175,125,.25); border-radius: 4px; padding: 0 2px; }
+[data-theme="dark"] #wpTrBar .on { color: #8ff0b5; background: rgba(76,175,125,.25); }

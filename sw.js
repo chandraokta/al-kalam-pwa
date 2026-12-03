@@ -2,10 +2,10 @@
  * Al-Kalam Digital — Service Worker
  * Offline-first untuk halaman mushaf & data JSON
  */
-const CACHE_NAME = 'alkalam-v255';
-const DATA_CACHE = 'alkalam-data-v255';
-const PAGE_CACHE = 'alkalam-pages-v255';
-const IMG_CACHE = 'alkalam-img-v255';
+const CACHE_NAME = 'alkalam-v256';
+const DATA_CACHE = 'alkalam-data-v256';
+const PAGE_CACHE = 'alkalam-pages-v256';
+const IMG_CACHE = 'alkalam-img-v256';
 
 // File yang di-cache saat install (app shell)
 const APP_SHELL = [
