@@ -1448,6 +1448,7 @@
             ${[3, 5, 10, 20].map((n) => `<option value="${n}"${n === Number(AlKalamSettings.get(S, 'method.repeat')) ? ' selected' : ''}>${n}×</option>`).join('')}
           </select>
           <button class="btn btn-sm btn-primary" data-mt-start>Lihat rencana</button>
+        <button class="btn btn-sm" data-mt-quick>Mulai cepat halaman ini</button>
         </div>
         <span class="hifz-muted" id="mtPreview">Default: target hari ini · ulangan 20× (bisa diubah).</span>
       </div>`;
@@ -2511,6 +2512,27 @@
     };
     view.querySelectorAll('[data-mt-target]').forEach((b) => b.addEventListener('click', () => { mtMode = b.dataset.mtTarget; syncMtForm(); }));
     syncMtForm();
+    view.querySelector('[data-mt-quick]')?.addEventListener('click', async () => {
+      const page = Number(window.AlKalam.state.activePage || window.AlKalam.state.currentPage || 1);
+      const pm = await pageMapIndex();
+      const info = pm.find((x) => Number(x.page) === page);
+      const vs = (info && info.verses) || [];
+      if (!vs.length) { flash('Halaman belum siap'); return; }
+      const segs = [];
+      for (const v of vs) {
+        const s = Number(v.surah);
+        const a = Number(v.ayah);
+        const last = segs[segs.length - 1];
+        if (last && last.surah === s && last.to + 1 === a) last.to = a;
+        else segs.push({ surah: s, from: a, to: a });
+      }
+      const group = Number(view.querySelector('#mtGroup')?.value) || 2;
+      const repeat = Number(view.querySelector('#mtRepeat')?.value) || 20;
+      const m = { mode: 'page', page, surah: segs[0].surah, from: segs[0].from, to: segs[segs.length - 1].to,
+        group, repeat, segments: segs, step: 0, listens: 0, listening: false };
+      m.steps = buildMethodSteps(segs, group, repeat);
+      startMethodPlan(m);
+    });
     view.querySelector('[data-mt-start]')?.addEventListener('click', async () => {
       const group = Number(view.querySelector('#mtGroup')?.value) || 4;
       const repeat = Number(view.querySelector('#mtRepeat')?.value) || 20;
@@ -3821,7 +3843,7 @@ view.querySelector('[data-mt-back]')?.addEventListener('click', () => {
     window.AlKalamMethodPlayer.setHooks({ methodsState, save, render, flash, raporBump, openVersePage });
   }
 
-  window.AlKalamHifz = { updateSessionBar, showTab, isMethodActive, maybeNotify, sessionNotifyCheck,
+  window.AlKalamHifz = { updateSessionBar, showTab, isMethodActive, maybeNotify, sessionNotifyCheck, currentTab: () => hafalTab,
     get state() { return S; },
     save, markPageDone, markPageStatus, flagWord, unflagWord, isFlagged,
     srsRate, dueVerses, render, mount, todayKey,

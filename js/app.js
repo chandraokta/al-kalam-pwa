@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-03-modul83';
+  const BUILD = '2026-12-03-modul84';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -1204,15 +1204,22 @@
 
   /** Simpan posisi terakhir dibaca, tampilkan di sampul. */
   function saveLastRead() {
+    if (!window.__alkalamBooted) return;
     try {
       localStorage.setItem('alkalam_last', JSON.stringify({
         page: state.currentPage,
+        activePage: state.activePage,
         mushaf: state.mushaf,
         surah: state.currentSurah,
+        view: state.currentView,
+        mode: window.AlKalamMode ? window.AlKalamMode.get() : 'baca',
+        tab: window.AlKalamHifz && window.AlKalamHifz.currentTab ? window.AlKalamHifz.currentTab() : 'hafalan',
         at: Date.now(),
       }));
     } catch {}
   }
+
+  if (window.AlKalam) window.AlKalam.saveLastRead = saveLastRead;
 
   function greetingFor(hour) {
     if (hour < 4) return 'Selamat malam';
@@ -1393,6 +1400,7 @@
       state.prevView = state.currentView;
     }
     state.currentView = viewName;
+    if (window.AlKalamMode) saveLastRead();
     document.body.classList.toggle('in-mushaf', viewName === 'mushaf');
     document.documentElement.classList.toggle('in-mushaf', viewName === 'mushaf');
     if (viewName === 'mushaf') {
@@ -4630,16 +4638,37 @@
     // Simpan posisi terakhir SEBELUM render pertama menimpanya
     try { state.lastRead = JSON.parse(localStorage.getItem('alkalam_last') || 'null'); } catch { state.lastRead = null; }
 
+    // Baca status terakhir SEBELUM showView menimpanya
+    const lastState = (() => { try { return JSON.parse(localStorage.getItem('alkalam_last') || 'null'); } catch { return null; } })();
+    window.__lastState = lastState;
     // Render first page
     await renderPage(startPage);
     // Langsung ke mushaf: ukuran layar menentukan 1 atau 2 halaman (spreadWanted)
     const wantHome = params.get('home') === '1';
     showView(wantHome ? 'home' : 'mushaf');
+    // Pulihkan layar terakhir SETELAH showView awal (jangan ditimpa)
+    if (!wantHome) {
+      try {
+        if (lastState && lastState.view === 'hifz') {
+          showView('hifz');
+          if (window.AlKalamMode) window.AlKalamMode.set(lastState.mode === 'murajaah' ? 'murajaah' : 'hafal');
+          window.AlKalamHifz?.showTab?.('hafal');
+          const tab = lastState.tab || 'hafalan';
+          if (tab !== 'hafalan') setTimeout(() => document.querySelector(`[data-hafal-sub="${tab}"]`)?.click(), 500);
+        } else if (lastState && lastState.view === 'mushaf' && lastState.mode === 'hafal' && window.AlKalamMode) {
+          window.AlKalamMode.set('hafal');
+          window.AlKalamHifz?.updateSessionBar?.();
+        }
+      } catch { /* abaikan */ }
+    }
 
     // Listen for theme change
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
       if (state.theme === 'auto') setTheme('auto');
     });
+    window.AlKalam.saveLastRead = saveLastRead;
+    window.__alkalamBooted = true;
+    saveLastRead();
   }
   
   // Start when DOM ready
