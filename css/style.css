@@ -3129,3 +3129,8 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 
 /* sampul dihapus: aplikasi langsung ke mushaf */
 .drawer-item[data-view="home"], #navHome, #btnToolbarHome { display: none !important; }
+
+/* bottom nav dihapus; Lainnya pindah ke header */
+#bottomNav { display: none !important; }
+:root { --nav-h: 0px; }
+body { padding-bottom: 0 !important; }
