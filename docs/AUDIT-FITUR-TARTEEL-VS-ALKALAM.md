@@ -79,36 +79,31 @@ Prioritas adopsi:
 
 ---
 
-## 4. Rekomendasi produk
+## 4. Kebijakan produk: 100% gratis
 
-**Posisi:** “Al-Kalam = Qur'an hafalan offline + data QUL lengkap; Plus =
-AI bacaan akurat + retensi.”
+Al-Kalam **tidak berlangganan, tidak berbayar, tanpa paywall**. Semua fitur
+yang tersedia dapat dipakai penuh tanpa akun.
 
-| Paket | Isi | Harga usulan (Indonesia) |
-|---|---|---|
-| **Gratis** | 3 mushaf, 126 terjemahan, 20 tafsir, per-kata, 20×, murajaah 7 hari, setoran on-device, spot test 3 soal | **Rp 0** |
-| **Plus bulanan** | Cloud recitation feedback, SRS, heatmap kesalahan, spot test tanpa batas, rapor PDF, sinkron | **Rp 29.000–39.000/bln** |
-| **Plus tahunan** | Semua Plus, hemat ~50% | **Rp 249.000–299.000/thn** |
-| **Lifetime** | Plus selamanya (kuota AI wajar) | **Rp 699.000–899.000** |
-| **Keluarga/guru** | 5 akun + dasbor murid | **Rp 99.000/bln** |
+| Hal | Kebijakan |
+|---|---|
+| Harga | **Rp 0** — selamanya |
+| Akun | tidak wajib; data di perangkat |
+| Fitur | semua terbuka: 3 mushaf, 126 terjemahan, 20 tafsir, per-kata, 20×, Repeat, setoran, Spot Test, SRS, Wird |
+| Batasan buatan | tidak ada kuota harian, tidak ada kunci premium |
+| Keberlanjutan | **donasi sukarela** (opsional), bukan syarat akses |
+| Privasi | audio setoran tetap di perangkat |
 
-Pembanding: langganan AI Quran global umumnya sekitar **$8–12/bulan**
-(±Rp 130–190 ribu). Harga kita di bawahnya karena pasar lokal dan
-sebagian fitur tetap offline/gratis.
-
-**Biaya yang perlu ditutup:** server GPU/ASR, penyimpanan audio, sinkron,
-biaya payment gateway (~2–3%).
-
----
+Konsekuensi yang diterima: fitur yang butuh server mahal (cloud ASR,
+leaderboard online, sinkron akun) ditunda atau dibuat opsional/self-host,
+bukan dijual sebagai paket.
 
 ## 5. Keputusan
 
-- **Jangan mengejar Tarteel di semua hal.** Kalah di AI cloud dan
-  gamifikasi; menang di data, privasi, metode, dan harga.
-- **Adopsi bertahap:** SRS → heatmap → goals/streak → wird → cloud ASR
-  (Plus).
-- **Pertahankan gratis** untuk inti hafalan; jual **akurasi AI** dan
-  **retensi**, bukan akses Qur'an.
+- **100% gratis** untuk semua fitur yang ada; tidak ada paket Plus.
+- **Adopsi bertahap:** UI multi-bahasa penuh → statistik/streak →
+  heatmap kesalahan → widget/notifikasi → unduhan audio.
+- Fitur server (cloud ASR/sinkron) hanya jika bisa gratis/self-host;
+  bukan alasan membuat paywall.
 
 
 ---
