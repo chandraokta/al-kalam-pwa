@@ -1665,6 +1665,36 @@
     return window.AlKalamToday ? window.AlKalamToday.html() : '';
   }
 
+
+  async function startPagePlan(page, group = 4, repeat = 20) {
+    const pm = await pageMapIndex();
+    const info = pm.find((x) => Number(x.page) === Number(page));
+    const vs = (info && info.verses) || [];
+    if (!vs.length) { flash('Halaman belum siap'); return; }
+    const segs = [];
+    for (const v of vs) {
+      const su = Number(v.surah); const a = Number(v.ayah);
+      const last = segs[segs.length - 1];
+      if (last && last.surah === su && last.to + 1 === a) last.to = a;
+      else segs.push({ surah: su, from: a, to: a });
+    }
+    const m = { mode: 'page', page: Number(page), surah: segs[0].surah, from: segs[0].from,
+      to: segs[segs.length - 1].to, group, repeat, segments: segs, step: 0, listens: 0, listening: false };
+    m.steps = buildMethodSteps(segs, group, repeat);
+    window.AlKalamMode?.set('hafal');
+    await window.AlKalam.openPage(page);
+    startMethodPlan(m);
+  }
+
+  async function startRangePlan(surah, from, to, group = 4, repeat = 20) {
+    const segs = [{ surah: Number(surah), from: Number(from), to: Number(to) }];
+    const m = { mode: 'range', surah: segs[0].surah, from: segs[0].from, to: segs[0].to,
+      group, repeat, segments: segs, step: 0, listens: 0, listening: false };
+    m.steps = buildMethodSteps(segs, group, repeat);
+    window.AlKalamMode?.set('hafal');
+    startMethodPlan(m);
+  }
+
   // ── Tes kilat (adopsi Tarteel Spot Test) ──────────────────────────────
   let spot = null;
 
@@ -3910,7 +3940,7 @@ view.querySelector('[data-mt-back]')?.addEventListener('click', () => {
     window.AlKalamMethodPlayer.setHooks({ methodsState, save, render, flash, raporBump, openVersePage });
   }
 
-  window.AlKalamHifz = { updateSessionBar, showTab, isMethodActive, maybeNotify, sessionNotifyCheck, currentTab: () => hafalTab,
+  window.AlKalamHifz = { updateSessionBar, showTab, isMethodActive, maybeNotify, sessionNotifyCheck, currentTab: () => hafalTab, startPagePlan, startRangePlan,
     get state() { return S; },
     save, markPageDone, markPageStatus, flagWord, unflagWord, isFlagged,
     srsRate, dueVerses, render, mount, todayKey,

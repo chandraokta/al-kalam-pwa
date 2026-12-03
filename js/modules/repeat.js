@@ -120,7 +120,7 @@
     const t1 = q.verses[`${range.surah}:${range.from}`];
     const t2 = q.verses[`${range.surah}:${range.to}`];
     if (!t1 || !t2) { status('Timing ayat tidak ada.'); return; }
-    const repeat = Number($('rpRepeat')?.value) || 0;
+    const repeat = R.forceRepeat != null ? Number(R.forceRepeat) : (Number($('rpRepeat')?.value) || 0);
     R.range = range;
     R.repeat = repeat;
     R.done = 0;
@@ -196,5 +196,11 @@
     view.querySelector('[data-rp-stop]')?.addEventListener('click', () => stop());
   }
 
-  window.AlKalamRepeat = { html, bind, play, stop, isPlaying: () => R.playing };
+  async function startPage(page, repeat = 10) {
+    R.forcePage = Number(page) || 0;
+    R.forceRepeat = repeat;
+    await window.AlKalam.openPage(page);
+    await play();
+  }
+  window.AlKalamRepeat = { html, bind, play, stop, startPage, isPlaying: () => R.playing };
 })();
