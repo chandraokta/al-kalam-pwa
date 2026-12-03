@@ -3134,3 +3134,10 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 #bottomNav { display: none !important; }
 :root { --nav-h: 0px; }
 body { padding-bottom: 0 !important; }
+
+/* toolbar mushaf dipindah ke header */
+#pageNav { display: none !important; }
+.app-header { flex-wrap: wrap; row-gap: 0; }
+.app-header .mushaf-toolbar { order: 20; flex: 1 0 100%; margin: 0; border-top: 1px solid var(--border-color);
+  border-radius: 0; padding: 6px 10px; background: var(--bg-secondary); justify-content: space-between; }
+.app-header .mushaf-toolbar .toolbar-group { flex-wrap: wrap; }
