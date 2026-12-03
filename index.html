@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-04-modul107">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-04-modul109">
 </head>
 <body>
   <!-- App Shell -->
@@ -509,8 +509,15 @@
               <option value="auto">Otomatis sesuai bahasa</option>
               <option value="indo">Indonesia (tsa, dza, tha, dha, zha)</option>
               <option value="english">Inggris (th, dh, ṣ, ḍ, ẓ)</option>
-            </select>
-          </label>
+  </select>
+  </label>
+  <label class="setting-row">
+  <span>Gaya transliterasi kata</span>
+  <select id="trStyleSelect" aria-label="Gaya transliterasi kata">
+    <option value="id">Indonesia (alladzina, tsa, dza)</option>
+    <option value="akademik">Akademik (alladhīna, ṡ, ḋ)</option>
+  </select>
+  </label>
           <label class="setting-row">
             <span>Terjemahan QUL (69 bahasa)</span>
             <select id="qulLang" aria-label="Bahasa terjemahan QUL">
@@ -672,18 +679,18 @@
   <script src="js/core/audio-lock.js"></script>
   <script src="js/modules/mushaf-view.js"></script>
   <script src="js/modules/study-panel.js"></script>
-  <script src="js/modules/word-page.js?v=2026-12-04-modul107"></script>
+  <script src="js/modules/word-page.js?v=2026-12-04-modul109"></script>
   <script src="js/modules/reader.js"></script>
-  <script src="js/app.js?v=2026-12-04-modul107"></script>
+  <script src="js/app.js?v=2026-12-04-modul109"></script>
 <script src="js/tilawa.js"></script>
   <script src="js/core/store.js"></script>
   <script src="js/core/settings.js"></script>
   <script src="js/modules/scope.js"></script>
   <script src="js/modules/today.js"></script>
   <script src="js/modules/setoran.js"></script>
-  <script src="js/modules/repeat.js?v=2026-12-04-modul107"></script>
+  <script src="js/modules/repeat.js?v=2026-12-04-modul109"></script>
   <script src="js/method-player.js"></script>
-  <script src="js/hifz.js?v=2026-12-04-modul107"></script>
+  <script src="js/hifz.js?v=2026-12-04-modul109"></script>
   <div id="mushafHafal" class="mh-fab" hidden>
     <div id="mhMenu" class="mh-menu" hidden>
       <button type="button" data-mh-20>Hafal 20× (halaman)</button>
@@ -699,7 +706,7 @@
     </div>
   </div>
 
-  <script src="js/profiles.js?v=2026-12-04-modul107"></script>
-  <script src="js/modules/mushaf-hafal.js?v=2026-12-04-modul107"></script>
+  <script src="js/profiles.js?v=2026-12-04-modul109"></script>
+  <script src="js/modules/mushaf-hafal.js?v=2026-12-04-modul109"></script>
 </body>
 </html>

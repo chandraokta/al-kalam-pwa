@@ -174,6 +174,17 @@
     if (mc) mc.style.paddingTop = (bar.offsetHeight || 44) + 8 + 'px';
   }
 
+  function tlDisplay(s) {
+    let v = String(s || '');
+    const style = (() => { try { return localStorage.getItem('alkalam_translit_style') || 'id'; } catch { return 'id'; } })();
+    if (style !== 'id') return v;
+    return v
+      .replace(/ā/g, 'a').replace(/ī/g, 'i').replace(/ū/g, 'u')
+      .replace(/[ḥṅ]/g, 'h').replace(/ṣ/g, 's').replace(/ḍ/g, 'd')
+      .replace(/ṭ/g, 't').replace(/ẓ/g, 'z').replace(/[ʿʾ]/g, "'")
+      .replace(/dh/g, 'dz').replace(/th/g, 'ts').replace(/sh/g, 'sy');
+  }
+
   function renderTrBar(wp, vk, activeW) {
     const bar = ensureTrBar();
     const ayah = wp.querySelector(`.wp-ayah[data-vk="${vk}"]`);
@@ -182,7 +193,7 @@
     bar.innerHTML = chips.map((c) => {
       const w = Number(c.dataset.w);
       const on = activeW && w === Number(activeW) ? ' class="on"' : '';
-      return `<span${on}>${c.dataset.tl || ''}</span>`;
+      return `<span${on}>${tlDisplay(c.dataset.tl)}</span>`;
     }).join(' ');
     const mc = document.getElementById('mushafContainer');
     if (mc) mc.style.paddingTop = (bar.offsetHeight || 44) + 8 + 'px';
@@ -319,7 +330,11 @@
     if (d.surah) focusAyah(`${d.surah}:${d.from}`);
   });
 
-  window.AlKalamWordPage = { apply, clear, focus: focusAyah, ensureWord, sync: syncFromMushaf };
+  function refreshBar() {
+    const wp = document.querySelector('.word-page');
+    if (wp) updateTrBar(wp, null);
+  }
+  window.AlKalamWordPage = { apply, clear, focus: focusAyah, ensureWord, sync: syncFromMushaf, refreshBar };
 
   document.addEventListener('alkalam:activepage', () => apply());
   if (window.AlKalamMode) window.AlKalamMode.on(() => apply());

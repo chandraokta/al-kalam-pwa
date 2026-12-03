@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-04-modul107';
+  const BUILD = '2026-12-04-modul109';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -748,6 +748,10 @@
     els.translitSelect.value = translitModeOf(state.translationSlug);
     els.translitSelect.addEventListener('change', (e) => applyTranslit(e.target.value));
   }
+  { const trSel = document.getElementById('trStyleSelect');
+    if (trSel) { trSel.value = localStorage.getItem('alkalam_translit_style') || 'id';
+      trSel.addEventListener('change', () => { localStorage.setItem('alkalam_translit_style', trSel.value);
+        window.AlKalamWordPage?.refreshBar?.(); }); } }
   initQulTranslations();
   if (els.skinSelect) els.skinSelect.value = state.uiSkin || '0';
   if (els.btnPageView) {
