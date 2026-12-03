@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-04-modul98';
+  const BUILD = '2026-12-04-modul99';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -4621,13 +4621,6 @@
 
   async function init() {
     initRefs();
-    // Pindahkan toolbar mushaf ke header paling atas (satu tempat)
-    try {
-      const tb = document.querySelector('.mushaf-toolbar');
-      const hd = document.querySelector('.app-header');
-      const right = hd && hd.querySelector('.header-right');
-      if (tb && hd) hd.insertBefore(tb, right || null);
-    } catch { /* abaikan */ }
     showBuildTag();
     watchSwUpdate();
     loadSettings();
