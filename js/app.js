@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-03-modul91';
+  const BUILD = '2026-12-03-modul93';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -4685,24 +4685,17 @@
     // Render first page
     await renderPage(startPage);
     // Langsung ke mushaf: ukuran layar menentukan 1 atau 2 halaman (spreadWanted)
-    const wantHome = params.get('home') === '1';
-    showView(wantHome ? 'home' : 'mushaf');
-    // Pulihkan layar terakhir SETELAH showView awal (jangan ditimpa)
+    const wantHome = false;
+    showView('mushaf');
+    // Aplikasi selalu membuka mushaf; pulihkan mode hafalan bila ada sesi
     if (!wantHome) {
       try {
-        if (lastState && lastState.view === 'hifz') {
-          showView('hifz');
-          if (window.AlKalamMode) window.AlKalamMode.set(lastState.mode === 'murajaah' ? 'murajaah' : 'hafal');
-          window.AlKalamHifz?.showTab?.('hafal');
-          const tab = lastState.tab || 'hafalan';
-          if (tab !== 'hafalan') setTimeout(() => document.querySelector(`[data-hafal-sub="${tab}"]`)?.click(), 500);
-        } else if (lastState && lastState.view === 'mushaf' && lastState.mode === 'hafal' && window.AlKalamMode) {
-          window.AlKalamMode.set('hafal');
+        if (lastState && (lastState.mode === 'hafal' || lastState.mode === 'murajaah')) {
+          window.AlKalamMode?.set(lastState.mode);
           window.AlKalamHifz?.updateSessionBar?.();
         }
       } catch { /* abaikan */ }
     }
-
     // Listen for theme change
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
       if (state.theme === 'auto') setTheme('auto');

@@ -3126,3 +3126,6 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .mh-form { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
 .mh-form input, .mh-form select { width: 90px; }
 .mh-juz-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+
+/* sampul dihapus: aplikasi langsung ke mushaf */
+.drawer-item[data-view="home"], #navHome, #btnToolbarHome { display: none !important; }

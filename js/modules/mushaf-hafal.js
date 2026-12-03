@@ -67,6 +67,12 @@
     if (!root) return;
     $('mhMain')?.addEventListener('click', hafalPage);
     $('mhToggle')?.addEventListener('click', (e) => { e.stopPropagation(); const m = $('mhMenu'); if (m) m.hidden = !m.hidden; });
+    root.querySelector('[data-mh-20]')?.addEventListener('click', hafalPage);
+    root.querySelector('[data-mh-setoran]')?.addEventListener('click', async () => {
+      closeMenu();
+      window.AlKalamMode?.set('setoran');
+      await window.AlKalamSetoran?.startPage?.(active());
+    });
     root.querySelector('[data-mh-repeat]')?.addEventListener('click', repeatPage);
     root.querySelector('[data-mh-range]')?.addEventListener('click', pickRange);
     root.querySelector('[data-mh-juz]')?.addEventListener('click', pickJuz);

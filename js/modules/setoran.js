@@ -212,9 +212,9 @@
     }
   }
 
-  async function pageTarget() {
+  async function pageTarget(pageArg) {
     try {
-      const page = H.getPage();
+      const page = Number(pageArg || H.getPage());
       const pm = await H.getPageMap();
       const info = pm.find((x) => Number(x.page) === Number(page));
       const verses = (info && info.verses) || [];
@@ -442,12 +442,18 @@
         <span id="shStatus">Siap</span></div>
       <div class="sh-actions">
         <button type="button" class="btn btn-sm btn-primary" data-sh-toggle>🎙 Mulai merekam</button>
+        <button type="button" class="btn btn-sm" data-sh-learn>Lanjut menghafal</button>
         <button type="button" class="btn btn-sm" data-sh-open>Tab setoran</button>
       </div>`;
     document.body.appendChild(hud);
     hud.querySelector('[data-sh-toggle]').addEventListener('click', async () => {
       if (SET.active) { await stop(); }
       else { await start(); }
+    });
+    hud.querySelector('[data-sh-learn]').addEventListener('click', async () => {
+      const page = (SET.target && SET.target.page) || H.getPage();
+      await stop();
+      window.AlKalamHifz?.startPagePlan?.(page);
     });
     hud.querySelector('[data-sh-open]').addEventListener('click', () => {
       document.querySelector('[data-nav="hafal"]')?.click();
@@ -484,6 +490,7 @@
     wrong: (a, b, c) => wrong(Number(a), Number(b), Number(c)),
     stop: () => stop(),
     start: (t) => start(t),
+    startPage: async (page) => { const t = await pageTarget(page); return start(t); },
     state: () => ({ ...SET, els: undefined, testAudio: undefined }),
     testAudio: () => SET.testAudio,
     target: () => SET.target,
