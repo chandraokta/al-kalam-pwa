@@ -1776,10 +1776,13 @@
       body = `${methodChooserHtml()}
         ${memMethod === 'repeat'
           ? (window.AlKalamRepeat ? window.AlKalamRepeat.html() : '')
-          : `${await scopeCardHtml()}
-             ${await todayTargetHtml()}
-             ${await methodCardHtml()}
-             ${isPemula() ? '' : `<h3 class="hifz-h">Hafalan bebas (tanpa metode)</h3>${await newHafzCardHtml()}`}`}`;
+          : `${await methodCardHtml()}
+             <details class="hifz-fold">
+               <summary>Target &amp; cakupan hafalan</summary>
+               ${await scopeCardHtml()}
+               ${await todayTargetHtml()}
+             </details>
+             ${isPemula() ? '' : `<details class="hifz-fold"><summary>Hafalan bebas (tanpa metode)</summary>${await newHafzCardHtml()}</details>`}`}`;
     } else if (hafalTab === 'setoran') {
       body = setoranHtml();
     } else {
@@ -1788,17 +1791,10 @@
         ${newHafzLogHtml()}`;
     }
     return `
-      <div class="quick-bar">
-        <button type="button" class="qb" data-quick="hafal"><b>Hafal 20×</b><span>target & metode</span></button>
-        <button type="button" class="qb" data-quick="murajaah"><b>Murajaah</b><span>ulang hari ini</span></button>
-        <button type="button" class="qb" data-quick="setoran"><b>Setoran</b><span>disimak mic</span></button>
-        <button type="button" class="qb" data-quick="spot"><b>Tes kilat</b><span>acak hafalan</span></button>
-      </div>
       <div class="sub-tabs">${sub('hafalan', 'Hafalan')}${sub('setoran', 'Setoran')}${sub('riwayat', 'Riwayat')}</div>
       ${body}
       <div class="hifz-actions">
         <button class="btn btn-sm" data-goto-tab="scope">Kelola cakupan hafalan</button>
-        <button class="btn btn-sm" data-goto-tab="murajaah">Buka murajaah</button>
       </div>`;
   }
 

@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-03-modul88';
+  const BUILD = '2026-12-03-modul89';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -1413,7 +1413,7 @@
     });
     if (els.viewNav) {
       const isMushaf = viewName === 'mushaf';
-      els.viewNav.hidden = isMushaf;
+      els.viewNav.hidden = isMushaf || viewName === 'hifz';
       if (els.viewNavLabel) els.viewNavLabel.textContent = VIEW_LABELS[viewName] || '';
       if (els.navHome) els.navHome.hidden = viewName === 'home';
       if (els.navPrevView) {
