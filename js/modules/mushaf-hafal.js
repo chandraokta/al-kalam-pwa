@@ -74,6 +74,8 @@
     setInterval(() => {
       const view = window.AlKalam?.state?.currentView;
       root.hidden = view !== 'mushaf';
+      const bp = document.getElementById('mhMain');
+      if (bp) bp.textContent = `Hafal hal. ${Number(window.AlKalam?.state?.activePage || 1)}`;
     }, 700);
   }
 

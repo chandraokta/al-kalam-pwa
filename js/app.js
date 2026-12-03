@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-03-modul90';
+  const BUILD = '2026-12-03-modul91';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -4194,7 +4194,18 @@
     
     // Mushaf toolbar
     els.btnPrevPage.addEventListener('click', () => renderPage(state.currentPage - (state._pageStep || 1)));
-    els.btnNextPage.addEventListener('click', () => renderPage(state.currentPage + (state._pageStep || 1)));
+    function stepPage(dir) {
+      const step = state._pageStep || 1;
+      if (window.AlKalamMode?.get() === 'hafal' && step > 1) {
+        const first = state.currentPage;
+        const active = state.activePage || first;
+        if (dir > 0 && active === first) { state.activePage = first + 1; renderPage(first, true); return; }
+        if (dir < 0 && active === first + 1) { state.activePage = first; renderPage(first, true); return; }
+      }
+      renderPage(state.currentPage + dir * step);
+    }
+    els.btnNextPage.addEventListener('click', () => stepPage(1));
+    els.btnPrevPage.addEventListener('click', () => stepPage(-1));
     els.mushafSelect.addEventListener('change', (e) => {
       const prev = state.mushaf;
       const next = e.target.value;
