@@ -1767,6 +1767,8 @@
         ${isPemula() ? '' : `<h3 class="hifz-h">Hafalan bebas (tanpa metode)</h3>${await newHafzCardHtml()}`}`;
     } else if (hafalTab === 'setoran') {
       body = setoranHtml();
+    } else if (hafalTab === 'repeat') {
+      body = window.AlKalamRepeat ? window.AlKalamRepeat.html() : '';
     } else {
       body = `${raporChartHtml()}${raporHtml()}
         <h3 class="hifz-h">Riwayat hafalan baru</h3>
@@ -1779,7 +1781,7 @@
         <button type="button" class="qb" data-quick="setoran"><b>Setoran</b><span>disimak mic</span></button>
         <button type="button" class="qb" data-quick="spot"><b>Tes kilat</b><span>acak hafalan</span></button>
       </div>
-      <div class="sub-tabs">${sub('hafalan', 'Hafalan')}${sub('setoran', 'Setoran')}${sub('riwayat', 'Riwayat')}</div>
+      <div class="sub-tabs">${sub('hafalan', 'Hafalan')}${sub('repeat', 'Repeat')}${sub('setoran', 'Setoran')}${sub('riwayat', 'Riwayat')}</div>
       ${body}
       <div class="hifz-actions">
         <button class="btn btn-sm" data-goto-tab="scope">Kelola cakupan hafalan</button>
@@ -2815,6 +2817,7 @@ view.querySelector('[data-mt-back]')?.addEventListener('click', () => {
       });
     });
     window.AlKalamSetoranModule?.bind(view);
+    window.AlKalamRepeat?.bind(view);
     view.querySelectorAll('[data-scope-juz]').forEach((b) => {
       b.addEventListener('click', () => {
         const j = Number(b.dataset.scopeJuz);
