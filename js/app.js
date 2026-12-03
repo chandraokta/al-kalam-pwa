@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-03-modul93';
+  const BUILD = '2026-12-03-modul94';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -4174,11 +4174,11 @@
     els.pageNav.addEventListener('click', openPageModal);
     els.btnSettings.addEventListener('click', () => showView('settings'));
     if (els.btnFullscreen) els.btnFullscreen.addEventListener('click', toggleFullscreen);
-    if (els.btnHomeTop) els.btnHomeTop.addEventListener('click', () => showView('home'));
+    if (els.btnHomeTop) els.btnHomeTop.addEventListener('click', () => { showView('mushaf'); window.scrollTo(0, 0); });
     if (els.btnQuickMushaf) els.btnQuickMushaf.addEventListener('click', () => showView('mushaf'));
-    if (els.btnToolbarHome) els.btnToolbarHome.addEventListener('click', () => showView('home'));
+    if (els.btnToolbarHome) els.btnToolbarHome.addEventListener('click', () => showView('mushaf'));
     if (els.navBackMushaf) els.navBackMushaf.addEventListener('click', () => showView('mushaf'));
-    if (els.navHome) els.navHome.addEventListener('click', () => showView('home'));
+    if (els.navHome) els.navHome.addEventListener('click', () => showView('mushaf'));
     if (els.navPrevView) {
       els.navPrevView.addEventListener('click', () => {
         const target = els.navPrevView.dataset.target || 'mushaf';
