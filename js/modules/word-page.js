@@ -74,7 +74,7 @@
       }
       const chips = list.map((w, i) => {
         const mean = (map && map[i + 1]) || w.tr || '';
-        return `<span class="mw wp-word" data-v="${vk}" data-w="${i + 1}">
+        return `<span class="mw wp-word" data-v="${vk}" data-w="${i + 1}" data-tl="${(w.tl || '').replace(/"/g, '&quot;')}">
           <span class="wp-ar" dir="rtl">${w.ar || ''}</span>
           <span class="wp-mn">${mean}</span>
         </span>`;
@@ -174,6 +174,13 @@
     if (mc) mc.style.paddingTop = (bar.offsetHeight || 44) + 8 + 'px';
   }
 
+  function setBarText(text) {
+    const bar = ensureTrBar();
+    bar.textContent = text || '';
+    const mc = document.getElementById('mushafContainer');
+    if (mc) mc.style.paddingTop = (bar.offsetHeight || 44) + 8 + 'px';
+  }
+
   function clearTrBar() {
     document.body.classList.remove('perkata', 'wp-visible');
     const bar = document.getElementById('wpTrBar');
@@ -255,6 +262,12 @@
     const vk = byAudio || (el && el.dataset.v);
     if (!vk) return;
     const wp = document.querySelector('.word-page');
+    const activeWord = document.querySelector('.scan-sheet .mw.mt-word');
+    if (wp && activeWord && activeWord.dataset.w) {
+      const chip = wp.querySelector(`.wp-word[data-v="${activeWord.dataset.v}"][data-w="${activeWord.dataset.w}"]`);
+      if (chip && chip.dataset.tl) setBarText(chip.dataset.tl);
+      else if (wp) updateTrBar(wp);
+    } else if (wp) updateTrBar(wp);
     if (wp && wp.querySelector(`[data-v="${vk}"]`)) { focusAyah(vk); return; }
     const pages = await getPages();
     const info = pages.find((p) => (p.verses || []).some((v) => `${v.surah}:${v.ayah}` === vk));
@@ -273,7 +286,11 @@
 
   document.addEventListener('alkalam:method-word', (e) => {
     const d = e.detail || {};
-    if (d.vk) { focusAyah(d.vk); ensureWord(d.vk, d.w); }
+    if (d.vk) {
+      focusAyah(d.vk); ensureWord(d.vk, d.w);
+      const chip = document.querySelector(`.wp-word[data-v="${d.vk}"][data-w="${d.w}"]`);
+      if (chip && chip.dataset.tl) setBarText(chip.dataset.tl);
+    }
   });
   document.addEventListener('alkalam:method-step', (e) => {
     const d = e.detail || {};
