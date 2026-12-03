@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-04-modul104';
+  const BUILD = '2026-12-04-modul105';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -757,6 +757,7 @@
       saveSettings();
       els.btnPageView.textContent = state.pageView === 'perkata' ? 'Madani' : 'Per kata';
       document.body.classList.toggle('perkata', state.pageView === 'perkata');
+      if (state.pageView !== 'perkata') document.body.classList.remove('wp-visible');
       if (state.pageView !== 'perkata') { const tb = document.getElementById('wpTrBar'); if (tb) tb.textContent = ''; }
       await renderPage(state.currentPage);
       if (window.AlKalamWordPage) window.AlKalamWordPage.apply();

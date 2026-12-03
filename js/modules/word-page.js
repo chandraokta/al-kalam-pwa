@@ -153,7 +153,7 @@
       bar.id = 'wpTrBar';
       document.body.appendChild(bar);
     }
-    document.body.classList.add('perkata');
+    document.body.classList.add('perkata', 'wp-visible');
     const tb = document.querySelector('.mushaf-toolbar');
     if (tb) bar.style.top = Math.round(tb.getBoundingClientRect().bottom) + 'px';
     const mc = document.getElementById('mushafContainer');
@@ -175,7 +175,7 @@
   }
 
   function clearTrBar() {
-    document.body.classList.remove('perkata');
+    document.body.classList.remove('perkata', 'wp-visible');
     const bar = document.getElementById('wpTrBar');
     if (bar) bar.textContent = '';
   }
@@ -236,7 +236,13 @@
     const st = state();
     if (!st || !window.AlKalamMode) return;
     const on = window.AlKalamMode.get() === 'hafal' && st.currentView === 'mushaf' && st.pageView === 'perkata';
-    if (!on) { clear(); return; }
+    if (!on) {
+    document.body.classList.remove('perkata', 'wp-visible');
+    const tb = document.getElementById('wpTrBar');
+    if (tb) tb.textContent = '';
+    clear();
+    return;
+  }
     const page = Number(st.activePage || st.currentPage || 1);
     if (page !== currentPage || !document.querySelector('.word-page')) await renderForPage(page, null);
   }

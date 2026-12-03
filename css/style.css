@@ -3140,8 +3140,8 @@ body { padding-bottom: 0 !important; }
   padding: 8px 16px; background: #fbf6e9; border-bottom: 1px solid rgba(120,100,50,.18);
   font-weight: 700; font-size: .82rem; line-height: 1.4; text-align: center;
   max-height: 4.6em; overflow: hidden; }
-body.perkata #wpTrBar { display: block; }
-body.perkata #mushafContainer { padding-top: 60px; }
+body.perkata.wp-visible #wpTrBar { display: block; }
+body.perkata.wp-visible #mushafContainer { padding-top: 60px; }
 body.perkata .word-page .wp-tr { display: none; }
 [data-theme="dark"] #wpTrBar { background: #141a17; color: #e9efe9; border-bottom-color: rgba(127,209,165,.2); }
 
