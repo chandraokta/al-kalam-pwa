@@ -146,6 +146,40 @@
     wp.addEventListener('pointerdown', (e) => e.stopPropagation(), true);
   }
 
+  function ensureTrBar() {
+    let bar = document.getElementById('wpTrBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'wpTrBar';
+      document.body.appendChild(bar);
+    }
+    document.body.classList.add('perkata');
+    const tb = document.querySelector('.mushaf-toolbar');
+    if (tb) bar.style.top = Math.round(tb.getBoundingClientRect().bottom) + 'px';
+    const mc = document.getElementById('mushafContainer');
+    if (mc) mc.style.paddingTop = (bar.offsetHeight || 44) + 8 + 'px';
+    return bar;
+  }
+
+  function updateTrBar(wp) {
+    const bar = ensureTrBar();
+    const ayahs = [...wp.querySelectorAll('.wp-ayah')];
+    if (!ayahs.length) { bar.textContent = ''; return; }
+    const top = wp.scrollTop + 60;
+    let active = ayahs[0];
+    for (const a of ayahs) { if (a.offsetTop <= top) active = a; }
+    const tr = active.querySelector('.wp-tr');
+    bar.textContent = tr ? tr.textContent : '';
+    const mc = document.getElementById('mushafContainer');
+    if (mc) mc.style.paddingTop = (bar.offsetHeight || 44) + 8 + 'px';
+  }
+
+  function clearTrBar() {
+    document.body.classList.remove('perkata');
+    const bar = document.getElementById('wpTrBar');
+    if (bar) bar.textContent = '';
+  }
+
   async function renderForPage(page, focusVk) {
     const info = (await getPages()).find((p) => Number(p.page) === page);
     if (!info) return;
@@ -174,6 +208,9 @@
     }
     wp.innerHTML = await buildHtml(info);
     guardPageClicks(wp);
+    ensureTrBar();
+    updateTrBar(wp);
+    wp.addEventListener('scroll', () => updateTrBar(wp), { passive: true });
     currentPage = Number(page);
     const targetVk = focusVk || (info.verses && info.verses[0] ? `${info.verses[0].surah}:${info.verses[0].ayah}` : '');
     focusAyah(targetVk);
