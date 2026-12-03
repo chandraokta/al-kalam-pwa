@@ -109,3 +109,62 @@ biaya payment gateway (~2–3%).
   (Plus).
 - **Pertahankan gratis** untuk inti hafalan; jual **akurasi AI** dan
   **retensi**, bukan akses Qur'an.
+
+
+---
+
+## 6. Pemeriksaan mendalam (APK 5.82.0)
+
+### 6.1 Bahasa antarmuka
+
+- `resources.arsc` hanya punya **satu locale (`default`)** — UI tidak
+  dilokalkan lewat resource Android.
+- Bundle React Native memuat **i18next** dan terjemahan UI di dalam bundle.
+  String yang ditemukan antara lain:
+  - Indonesia: *“Ulangan berselang berfungsi dengan mengulangkaji hafazan…”*,
+    *“Fail ayat demi ayat yang anda muat turun…”*
+  - Melayu: *“Muat Turun Audio…”*, *“Simpan 1 penanda…”*
+  - Jerman: *“Rezitiere Kapitel 2 mit Tarteels A.I.”*, *“Wiederholfunktion”*
+  - Spanyol: *“Recibe preguntas aleatorias para evaluar tu memoria”*
+  - Prancis/Urdu/Hindi/Hausa/Yoruba: string campuran ditemukan.
+- Artinya Tarteel mendukung **UI multi-bahasa** (bukan hanya terjemahan
+  Qur'an), sementara Al-Kalam sebelumnya **hanya Indonesia**.
+- Yang diadopsi: setelan **Bahasa antarmuka: Indonesia / English / Melayu**
+  (tahap awal: navigasi, aksi cepat, tab metode). Terjemahan penuh seluruh
+  layar masih pekerjaan berikutnya.
+
+### 6.2 Modul native (libNitroTarteel.so)
+
+Manajer yang terdaftar: `SessionManager`, `SessionUpdateManager`,
+`SpotTestManager`, **`SrsManager`**, **`WirdGenerator`**, **`StatsManager`**,
+`WidgetManager`, `RevisionManager`, `CompletionManager`, `MicStream`,
+`AudioDebugManager`, `InstallAttribution`, `SkanManager`.
+
+Bukti fitur yang belum kita punya:
+- **SRS** (spaced repetition) dengan insentif retensi.
+- **Wird generator** (bagian harian otomatis).
+- **Stats + leaderboard/streak/goal**.
+- **Widget** layar utama (Listen/Recite/Search/Spot Test/Streak).
+- **Revision & completion** (revisi terjadwal, target khatam).
+- **Skan** (pemindaian halaman/mushaf).
+- **MicStream** streaming (bukan rekaman file).
+
+### 6.3 Fitur komersial & sosial (dari bundle)
+
+- Premium/trial, **kuota harian gratis** (`Free Quota Exhausted`,
+  `Freemium Questions / Day`), langganan.
+- Akun/sosial: Google/Apple sign-in, referral, leaderboard, family.
+- Unduhan audio per ayat + pengelolaan ruang.
+- Pemberitahuan/notifikasi (Notifee), widget, haptic feedback.
+
+### 6.4 Celah prioritas Al-Kalam
+
+| Prioritas | Fitur | Status kita |
+|---|---|---|
+| 1 | UI multi-bahasa penuh | baru ID/EN/MS sebagian |
+| 2 | SRS + retensi | program 7 hari saja |
+| 3 | Wird harian otomatis | belum |
+| 4 | Statistik/streak/leaderboard | rapor ringan |
+| 5 | Widget & notifikasi | belum |
+| 6 | Download audio offline | audio streaming |
+| 7 | Akun/sinkron/guru | belum |

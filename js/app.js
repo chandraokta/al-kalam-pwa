@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-03-modul84';
+  const BUILD = '2026-12-03-modul87';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -4579,11 +4579,41 @@
   // ═══════════════════════════════════════════════════════════════
   // Init
   // ═══════════════════════════════════════════════════════════════
+
+  const UI_LANG = {
+    en: { 'Baca': 'Read', 'Hafal': 'Memorize', 'Murajaah': 'Review', 'Lainnya': 'More',
+      'Hafalan': 'Memorization', 'Setoran': 'Recitation', 'Riwayat': 'History',
+      'Hafal 20×': 'Memorize 20×', 'target & metode': 'target & method',
+      'ulang hari ini': 'review today', 'disimak mic': 'mic checked', 'acak hafalan': 'random review',
+      'Metode 20× (terstruktur)': '20× method (structured)', 'Metode Repeat': 'Repeat method',
+      'ayat → gabung → seluruh · unggulan': 'verse → join → all · flagship',
+      'ulang halaman/rentang · ikuti bacaan': 'repeat page/range · follow recitation' },
+    ms: { 'Baca': 'Baca', 'Hafal': 'Hafal', 'Murajaah': 'Murajaah', 'Lainnya': 'Lain',
+      'Hafalan': 'Hafazan', 'Setoran': 'Setoran', 'Riwayat': 'Sejarah',
+      'Hafal 20×': 'Hafal 20×', 'target & metode': 'sasaran & kaedah',
+      'ulang hari ini': 'ulang hari ini', 'disimak mic': 'disemak mic', 'acak hafalan': 'rawak hafazan',
+      'Metode 20× (terstruktur)': 'Kaedah 20× (berstruktur)', 'Metode Repeat': 'Kaedah Ulang',
+      'ayat → gabung → seluruh · unggulan': 'ayat → gabung → semua · utama',
+      'ulang halaman/rentang · ikuti bacaan': 'ulang halaman/julat · ikut bacaan' },
+  };
+  function applyUiLang() {
+    const lang = (state && state.uiLang) || 'id';
+    const dict = UI_LANG[lang] || null;
+    document.querySelectorAll('[data-nav] span, .quick-bar .qb b, .quick-bar .qb span, .sub-tab, .method-choice b, .method-choice span').forEach((el) => {
+      if (!el.dataset.i18n) el.dataset.i18n = el.textContent.trim();
+      const key = el.dataset.i18n;
+      if (dict && dict[key]) el.textContent = dict[key];
+      else el.textContent = key;
+    });
+  }
+  if (window.AlKalam) window.AlKalam.applyUiLang = applyUiLang;
+
   async function init() {
     initRefs();
     showBuildTag();
     watchSwUpdate();
     loadSettings();
+    state.uiLang = localStorage.getItem('alkalam_ui_lang') || state.uiLang || 'id';
     loadBookmarks();
     bindEvents();
     await registerSW();
@@ -4666,6 +4696,10 @@
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
       if (state.theme === 'auto') setTheme('auto');
     });
+    const uiSel = document.getElementById('uiLangSelect');
+    if (uiSel) { uiSel.value = state.uiLang || 'id'; uiSel.addEventListener('change', () => { state.uiLang = uiSel.value; localStorage.setItem('alkalam_ui_lang', state.uiLang); applyUiLang(); }); }
+    window.AlKalam.applyUiLang = applyUiLang;
+    applyUiLang();
     window.AlKalam.saveLastRead = saveLastRead;
     window.__alkalamBooted = true;
     saveLastRead();
