@@ -1662,6 +1662,96 @@
     return window.AlKalamToday ? window.AlKalamToday.html() : '';
   }
 
+  // ── Tes kilat (adopsi Tarteel Spot Test) ──────────────────────────────
+  let spot = null;
+
+  function spotPanelHtml() {
+    if (!spot) return '';
+    const it = spot.items[spot.idx];
+    return `<div class="spot-panel" id="spotPanel">
+      <b>Tes kilat ${spot.idx + 1}/${spot.items.length}</b>
+      <span>Bacakan dari hafalan: <strong>Ayat ${it.vk}</strong></span>
+      <span class="hifz-muted">Skor: ${spot.score}</span>
+      <div class="spot-actions">
+        <button type="button" class="btn btn-sm" data-spot-reveal>Tampilkan</button>
+        <button type="button" class="btn btn-sm btn-primary" data-spot-ok>Benar</button>
+        <button type="button" class="btn btn-sm" data-spot-no>Salah</button>
+        <button type="button" class="btn btn-sm" data-spot-close>Tutup</button>
+      </div>
+    </div>`;
+  }
+
+  async function openSpotItem() {
+    const it = spot.items[spot.idx];
+    spot.revealed = false;
+    await window.AlKalam.openPage(it.page);
+    await new Promise((r) => setTimeout(r, 700));
+    document.querySelectorAll('.scan-sheet').forEach((sh) => sh.classList.add('spot-hidden'));
+    let panel = document.getElementById('spotPanel');
+    if (panel) panel.remove();
+    document.body.insertAdjacentHTML('beforeend', spotPanelHtml());
+  }
+
+  async function startSpotTest(n = 3) {
+    const { pages } = await computeScope();
+    const pm = await pageMapIndex();
+    const pool = pages.length ? pages : [window.AlKalam.state.activePage || 1];
+    const items = [];
+    for (let i = 0; i < n; i++) {
+      const page = pool[Math.floor(Math.random() * pool.length)];
+      const info = pm.find((x) => Number(x.page) === Number(page));
+      const vs = (info && info.verses) || [];
+      if (!vs.length) continue;
+      const v = vs[Math.floor(Math.random() * vs.length)];
+      items.push({ page, vk: `${v.surah}:${v.ayah}` });
+    }
+    if (!items.length) { flash('Isi cakupan hafalan dulu untuk tes kilat'); return; }
+    spot = { items, idx: 0, score: 0, revealed: false };
+    await openSpotItem();
+  }
+
+  function closeSpot() {
+    spot = null;
+    document.querySelectorAll('.scan-sheet.spot-hidden').forEach((sh) => sh.classList.remove('spot-hidden'));
+    document.getElementById('spotPanel')?.remove();
+  }
+
+  function spotAnswer(ok) {
+    if (!spot) return;
+    if (ok) spot.score += 1;
+    spot.idx += 1;
+    if (spot.idx >= spot.items.length) {
+      flash(`Tes kilat selesai — skor ${spot.score}/${spot.items.length}`);
+      closeSpot();
+      return;
+    }
+    document.querySelectorAll('.scan-sheet.spot-hidden').forEach((sh) => sh.classList.remove('spot-hidden'));
+    openSpotItem();
+  }
+
+  if (!window.__spotBound) {
+    window.__spotBound = true;
+    document.addEventListener('click', (e) => {
+      const q = e.target.closest('[data-quick]');
+      if (q) {
+        const k = q.dataset.quick;
+        if (k === 'spot') { startSpotTest(3); return; }
+        if (k === 'setoran') { showTab('setoran'); return; }
+        if (k === 'murajaah') { document.querySelector('[data-nav="murajaah"]')?.click(); return; }
+        if (k === 'hafal') { showTab('hafal'); document.querySelector('.method-card')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        return;
+      }
+      const sp = e.target.closest('[data-spot-reveal],[data-spot-ok],[data-spot-no],[data-spot-close]');
+      if (!sp) return;
+      if (sp.hasAttribute('data-spot-reveal')) {
+        document.querySelectorAll('.scan-sheet.spot-hidden').forEach((sh) => sh.classList.remove('spot-hidden'));
+        sp.disabled = true;
+      } else if (sp.hasAttribute('data-spot-ok')) spotAnswer(true);
+      else if (sp.hasAttribute('data-spot-no')) spotAnswer(false);
+      else closeSpot();
+    });
+  }
+
   // ── Layar 1: Hafal Baru ────────────────────────────────────────────────
   async function renderHafal() {
     await ensureVerseMeta();
@@ -1683,6 +1773,12 @@
         ${newHafzLogHtml()}`;
     }
     return `
+      <div class="quick-bar">
+        <button type="button" class="qb" data-quick="hafal"><b>Hafal 20×</b><span>target & metode</span></button>
+        <button type="button" class="qb" data-quick="murajaah"><b>Murajaah</b><span>ulang hari ini</span></button>
+        <button type="button" class="qb" data-quick="setoran"><b>Setoran</b><span>disimak mic</span></button>
+        <button type="button" class="qb" data-quick="spot"><b>Tes kilat</b><span>acak hafalan</span></button>
+      </div>
       <div class="sub-tabs">${sub('hafalan', 'Hafalan')}${sub('setoran', 'Setoran')}${sub('riwayat', 'Riwayat')}</div>
       ${body}
       <div class="hifz-actions">

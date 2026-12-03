@@ -3082,3 +3082,23 @@ body[data-skin="5"] .bottom-nav .nav-label { font-size:.62rem; }
 .setoran-hud .sh-info b { font-size: .78rem; }
 .setoran-hud .sh-info span { font-size: .72rem; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
 .setoran-hud .sh-actions { display: flex; gap: 8px; }
+
+/* aksi cepat hafalan */
+.quick-bar { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin: 10px 0 14px; }
+.quick-bar .qb { display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px;
+  padding: 10px 12px; cursor: pointer; text-align: left; color: var(--text-primary); }
+.quick-bar .qb b { font-size: .9rem; }
+.quick-bar .qb span { font-size: .68rem; color: var(--text-muted); }
+.quick-bar .qb:hover { border-color: var(--accent-tertiary); background: var(--accent-light); }
+@media (max-width: 620px) { .quick-bar { grid-template-columns: repeat(2, 1fr); } }
+
+/* tes kilat */
+.scan-sheet.spot-hidden .mw, .scan-sheet.spot-hidden .ayah-number { color: transparent !important; }
+.spot-panel { position: fixed; left: 50%; bottom: calc(var(--nav-h,58px) + 12px); transform: translateX(-50%);
+  z-index: 120; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px;
+  background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color);
+  border-radius: 14px; box-shadow: 0 20px 50px -28px rgba(0,0,0,.6); max-width: calc(100vw - 24px); }
+.spot-panel b { font-size: .8rem; color: var(--accent-secondary); }
+.spot-panel span { font-size: .85rem; }
+.spot-actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
