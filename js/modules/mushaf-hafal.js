@@ -68,14 +68,14 @@
     $('mhMain')?.addEventListener('click', hafalPage);
     $('mhToggle')?.addEventListener('click', (e) => { e.stopPropagation(); const m = $('mhMenu'); if (m) m.hidden = !m.hidden; });
     root.querySelector('[data-mh-20]')?.addEventListener('click', hafalPage);
-    root.querySelector('[data-mh-setoran]')?.addEventListener('click', async () => {
+    root.querySelectorAll('[data-mh-setoran]').forEach((b) => b.addEventListener('click', async () => {
       closeMenu();
       window.AlKalamMode?.set('setoran');
       await window.AlKalamSetoran?.startPage?.(active());
-    });
+    }));
     root.querySelector('[data-mh-repeat]')?.addEventListener('click', repeatPage);
-    root.querySelector('[data-mh-range]')?.addEventListener('click', pickRange);
-    root.querySelector('[data-mh-juz]')?.addEventListener('click', pickJuz);
+    root.querySelectorAll('[data-mh-range]').forEach((b) => b.addEventListener('click', pickRange));
+    root.querySelectorAll('[data-mh-juz]').forEach((b) => b.addEventListener('click', pickJuz));
     document.addEventListener('click', (e) => { if (!root.contains(e.target)) closeMenu(); });
     setInterval(() => {
       const view = window.AlKalam?.state?.currentView;
