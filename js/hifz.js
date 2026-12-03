@@ -1802,6 +1802,75 @@
       </div>`;
   }
 
+  // ── SRS + Wird harian (adopsi Tarteel) ────────────────────────────────
+  const SRS_KEY = 'alkalam_srs_v1';
+  const WIRD_KEY = 'alkalam_wird_v1';
+
+  function srsTodayKey() { return new Date().toISOString().slice(0, 10); }
+  function srsLoad() { try { return JSON.parse(localStorage.getItem(SRS_KEY) || '{}'); } catch { return {}; } }
+  function srsSave(v) { try { localStorage.setItem(SRS_KEY, JSON.stringify(v)); } catch {} }
+  function srsDuePages() {
+    const map = srsLoad(); const today = Date.now();
+    return Object.entries(map).filter(([, it]) => !it.next || it.next <= today)
+      .map(([page]) => Number(page)).filter(Boolean);
+  }
+  function srsMark(page) {
+    const map = srsLoad(); const it = map[page] || { interval: 0, reps: 0 };
+    const seq = [1, 3, 7, 14, 30, 60];
+    it.reps = (it.reps || 0) + 1;
+    it.interval = seq[Math.min(seq.length - 1, it.reps - 1)];
+    it.next = Date.now() + it.interval * 864e5;
+    it.last = Date.now();
+    map[page] = it; srsSave(map);
+  }
+  function srsCardHtml() {
+    const due = srsDuePages().slice(0, 6);
+    const total = Object.keys(srsLoad()).length;
+    return `<div class="hifz-card">
+      <strong class="hifz-title">SRS — ulangan berjadwal</strong>
+      <span class="hifz-muted">${total ? `${due.length} halaman jatuh tempo dari ${total} halaman terjadwal.` : 'Tandai halaman selesai untuk menjadwalkan ulangan 1/3/7/14/30 hari.'}</span>
+      ${due.length ? `<div class="hifz-actions">${due.map((p) => `<button class="btn btn-sm" data-srs-open="${p}">Hal. ${p}</button>`).join('')}</div>` : ''}
+      <div class="hifz-actions">
+        <button class="btn btn-sm" data-srs-add="${window.AlKalam.state.activePage || 1}">Jadwalkan halaman ini</button>
+      </div>
+    </div>`;
+  }
+  function wirdPage() {
+    const pages = (S.scope && S.scope.pages) || [];
+    if (!pages.length) return window.AlKalam.state.activePage || 1;
+    const day = Math.floor(Date.now() / 864e5);
+    return pages[day % pages.length];
+  }
+  function wirdCardHtml() {
+    const page = wirdPage();
+    let done = '';
+    try { done = JSON.parse(localStorage.getItem(WIRD_KEY) || '{}')[srsTodayKey()] || ''; } catch {}
+    return `<div class="hifz-card">
+      <strong class="hifz-title">Wird hari ini</strong>
+      <span class="hifz-muted">Bagian harian otomatis: halaman ${page}.${done ? ' ✓ sudah ditandai hari ini.' : ''}</span>
+      <div class="hifz-actions">
+        <button class="btn btn-sm btn-primary" data-wird-open="${page}">Buka wird</button>
+        <button class="btn btn-sm" data-wird-done="${page}">Tandai selesai</button>
+      </div>
+    </div>`;
+  }
+  if (!window.__srsBound) {
+    window.__srsBound = true;
+    document.addEventListener('click', (e) => {
+      const o = e.target.closest('[data-srs-open]');
+      if (o) { window.AlKalam.openPage(Number(o.dataset.srsOpen)); return; }
+      const a = e.target.closest('[data-srs-add]');
+      if (a) { srsMark(Number(a.dataset.srsAdd)); flash('Halaman dijadwalkan ulang.'); return; }
+      const w = e.target.closest('[data-wird-open]');
+      if (w) { window.AlKalam.openPage(Number(w.dataset.wirdOpen)); return; }
+      const d = e.target.closest('[data-wird-done]');
+      if (d) {
+        try { const m = JSON.parse(localStorage.getItem(WIRD_KEY) || '{}'); m[srsTodayKey()] = Number(d.dataset.wirdDone); localStorage.setItem(WIRD_KEY, JSON.stringify(m)); } catch {}
+        flash('Wird hari ini ditandai selesai.');
+      }
+    });
+  }
+
   // ── Layar 2: Murajaah ──────────────────────────────────────────────────
   async function renderMurajaah() {
     await ensureVerseMeta();
@@ -1809,6 +1878,8 @@
     let body = '';
     if (murajaahTab === 'hariini') {
       body = `${await scopeCardHtml()}
+        ${wirdCardHtml()}
+        ${srsCardHtml()}
         ${await programCardHtml()}
         <details class="hifz-fold">
           <summary>Program murajaah 1 pekan</summary>
