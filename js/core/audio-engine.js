@@ -5,9 +5,10 @@
  */
 (function () {
   function create(opts = {}) {
-    const o = Object.assign({ url: '', fromMs: 0, toMs: 0, repeat: 0, gapMs: 350 }, opts);
+    const o = Object.assign({ url: '', fromMs: 0, toMs: 0, repeat: 0, gapMs: 350, rate: 1, volume: 1 }, opts);
     const a = new Audio();
     a.preload = 'auto';
+    a.addEventListener('ended', () => emit('onEnded'));
     let timer = null;
     let token = 0;
     let loops = 0;
@@ -44,6 +45,8 @@
       await load();
       await seek(o.fromMs);
       if (my !== token) return;
+      a.playbackRate = Number(o.rate) || 1;
+      a.volume = Math.min(1, Math.max(0, Number(o.volume)));
       try { await a.play(); } catch { emit('onBlocked'); return; }
       playing = true;
       loops = 1;
@@ -52,6 +55,7 @@
         if (my !== token || !playing) return;
         const ms = a.currentTime * 1000;
         emit('onTick', ms);
+        emit('onTime', ms);
         if (atEnd(ms)) finishLoop(my, ms);
       }, 250);
     }
@@ -92,8 +96,14 @@
 
     function destroy() { stop(); try { a.src = ''; } catch { /* abaikan */ } }
 
+    function setRate(r) { o.rate = Number(r) || 1; try { a.playbackRate = o.rate; } catch { /* abaikan */ } }
+    function setVolume(v) { o.volume = Math.min(1, Math.max(0, Number(v))); try { a.volume = o.volume; } catch { /* abaikan */ } }
+    async function seekTo(ms) { return seek(ms); }
+    async function playFrom(ms) { await seek(ms); try { await a.play(); } catch { /* abaikan */ } playing = true; }
     return {
-      play, stop, destroy, seek,
+      play, stop, destroy, seek, seekTo, playFrom, setRate, setVolume,
+      currentTime: () => a.currentTime * 1000,
+      duration: () => a.duration * 1000,
       pause() { playing = false; clear(); try { a.pause(); } catch { /* abaikan */ } },
       audio: () => a,
       isPlaying: () => playing,
