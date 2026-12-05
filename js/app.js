@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-05-modul120';
+  const BUILD = '2026-12-05-modul121';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -2779,6 +2779,7 @@
   // ═══════════════════════════════════════════════════════════════
   let audioEl = null;
   let audioTimeUpdateHandler = null;
+  let readerEngine = null;
 
   function initAudio() {
     audioEl = new Audio();
@@ -3281,9 +3282,13 @@
     }
 
     const t = ayahTimes(verseKey);
-    if (t) {
-      try { audioEl.currentTime = t.from / 1000; } catch {}
-    }
+    // Adapter: engine memakai elemen audioEl yang sama (timeupdate tetap).
+    try { readerEngine && readerEngine.stop(); } catch { /* abaikan */ }
+    readerEngine = window.AlKalamAudioEngine.create({
+      element: audioEl, url: audioEl.src, fromMs: 0, toMs: Number.MAX_SAFE_INTEGER,
+      repeat: 0, volume: audioEl.volume,
+    });
+    readerEngine.setRate(Number(state.audioRate) || 1);
 
     await setCurrentAyah(verseKey, { force: true });
 
@@ -3296,7 +3301,7 @@
     syncAudioExtras();
 
     try {
-      await audioEl.play();
+      await readerEngine.playFrom(t ? t.from : 0);
       state.audioPlaying = true;
       els.audioPlay.hidden = true;
       els.audioPause.hidden = false;
@@ -3556,6 +3561,7 @@
   }
 
   function stopAudio() {
+    try { readerEngine && readerEngine.stop(); } catch { /* abaikan */ }
     if (!audioEl) return;
     audioEl.pause();
     audioEl.removeAttribute('src');

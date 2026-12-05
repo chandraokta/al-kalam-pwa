@@ -109,7 +109,7 @@
     function setRate(r) { o.rate = Number(r) || 1; try { a.playbackRate = o.rate; } catch { /* abaikan */ } }
     function setVolume(v) { o.volume = Math.min(1, Math.max(0, Number(v))); try { a.volume = o.volume; } catch { /* abaikan */ } }
     async function seekTo(ms) { return seek(ms); }
-    async function playFrom(ms) { await seek(ms); try { await a.play(); } catch { /* abaikan */ } playing = true; }
+    async function playFrom(ms) { await seek(ms); await a.play(); playing = true; }
     return {
       play, stop, destroy, seek, seekTo, playFrom, setRate, setVolume, attach,
       currentTime: () => a.currentTime * 1000,
