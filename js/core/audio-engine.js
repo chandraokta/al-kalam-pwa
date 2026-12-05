@@ -6,9 +6,10 @@
 (function () {
   function create(opts = {}) {
     const o = Object.assign({ url: '', fromMs: 0, toMs: 0, repeat: 0, gapMs: 350, rate: 1, volume: 1 }, opts);
-    const a = new Audio();
+    let a = new Audio();
     a.preload = 'auto';
-    a.addEventListener('ended', () => emit('onEnded'));
+    const onEnded = () => emit('onEnded');
+    a.addEventListener('ended', onEnded);
     let timer = null;
     let token = 0;
     let loops = 0;
@@ -96,12 +97,21 @@
 
     function destroy() { stop(); try { a.src = ''; } catch { /* abaikan */ } }
 
+    function attach(el) {
+      if (!el) return false;
+      try { a.removeEventListener('ended', onEnded); } catch { /* abaikan */ }
+      a = el;
+      try { a.preload = 'auto'; a.addEventListener('ended', onEnded); } catch { /* abaikan */ }
+      return true;
+    }
+    if (opts.element) attach(opts.element);
+
     function setRate(r) { o.rate = Number(r) || 1; try { a.playbackRate = o.rate; } catch { /* abaikan */ } }
     function setVolume(v) { o.volume = Math.min(1, Math.max(0, Number(v))); try { a.volume = o.volume; } catch { /* abaikan */ } }
     async function seekTo(ms) { return seek(ms); }
     async function playFrom(ms) { await seek(ms); try { await a.play(); } catch { /* abaikan */ } playing = true; }
     return {
-      play, stop, destroy, seek, seekTo, playFrom, setRate, setVolume,
+      play, stop, destroy, seek, seekTo, playFrom, setRate, setVolume, attach,
       currentTime: () => a.currentTime * 1000,
       duration: () => a.duration * 1000,
       pause() { playing = false; clear(); try { a.pause(); } catch { /* abaikan */ } },
