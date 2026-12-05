@@ -228,7 +228,10 @@
     const boxes = [...document.querySelectorAll('.scan-sheet-box[data-sheet]')]
       .filter((b) => /^\d+$/.test(b.dataset.sheet || ''));
     if (boxes.length < 2) { clear(); return; }
-    const active = Number(state().activePage || state().currentPage || page);
+    const active = Number(page);
+    // halaman per-kata adalah halaman yang sedang dihafal; mushaf halaman itu
+    // tetap terlihat, halaman pasangannya dipakai untuk panel per-kata
+    state().activePage = active;
     const target = boxes.find((b) => Number(b.dataset.sheet) !== active) || boxes[1];
     document.querySelectorAll('.scan-sheet-box.word-on').forEach((b) => {
       if (b !== target) {
