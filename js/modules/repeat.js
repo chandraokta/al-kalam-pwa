@@ -105,9 +105,7 @@
 
   async function stop() {
     R.playing = false;
-    R.token += 1;
-    if (R.timer) { clearInterval(R.timer); R.timer = null; }
-    try { R.audio && R.audio.pause(); } catch {}
+    try { R.engine && R.engine.stop(); } catch { /* abaikan */ }
     clearMarks();
     status('Dihentikan.');
   }
@@ -120,67 +118,30 @@
     const t1 = q.verses[`${range.surah}:${range.from}`];
     const t2 = q.verses[`${range.surah}:${range.to}`];
     if (!t1 || !t2) { status('Timing ayat tidak ada.'); return; }
+    const url = q.audio[String(range.surah)]?.u;
+    if (!url) { status('URL audio tidak ada.'); return; }
     const repeat = R.forceRepeat != null ? Number(R.forceRepeat) : (Number($('rpRepeat')?.value) || 0);
     R.range = range;
     R.repeat = repeat;
-    R.done = 0;
-    const url = q.audio[String(range.surah)]?.u;
-    if (!url) { status('URL audio tidak ada.'); return; }
-    const a = R.audio || new Audio();
-    R.audio = a;
-    a.preload = 'auto';
-    if (a.src !== url) { a.src = url; a.load(); }
-    await new Promise((res) => {
-      if (a.readyState >= 3) return res();
-      const done = () => res();
-      a.addEventListener('canplay', done, { once: true });
-      setTimeout(done, 8000);
+    R.engine = window.AlKalamAudioEngine.create({
+      url,
+      fromMs: t1.f,
+      toMs: t2.t,
+      repeat,
+      onStart: ({ loops }) => {
+        R.playing = true;
+        document.querySelectorAll('.mw[data-v]').forEach((el) => {
+          const [s, ay] = el.dataset.v.split(':').map(Number);
+          if (s === range.surah && ay >= range.from && ay <= range.to) el.classList.add('mt-hl');
+        });
+        status(`Memutar ${range.surah}:${range.from}–${range.to} · putaran ${loops}/${repeat || '∞'}`);
+      },
+      onTick: (ms) => paint(ms, R.range),
+      onLoop: ({ loops }) => status(`Putaran ${loops + 1}/${repeat || '∞'}…`),
+      onEnd: () => { R.playing = false; clearMarks(); status('Selesai.'); },
+      onBlocked: () => status('Tekan sekali lagi untuk mengizinkan audio.'),
     });
-    const my = ++R.token;
-    a.currentTime = t1.f / 1000 + 0.01;
-    await new Promise((res) => { a.addEventListener('seeked', res, { once: true }); setTimeout(res, 1200); });
-    try { await a.play(); } catch { status('Tekan sekali lagi untuk mengizinkan audio.'); return; }
-    R.playing = true;
-    document.querySelectorAll('.mw[data-v]').forEach((el) => {
-      const [s, ay] = el.dataset.v.split(':').map(Number);
-      if (s === range.surah && ay >= range.from && ay <= range.to) el.classList.add('mt-hl');
-    });
-    status(`Memutar ${range.surah}:${range.from}–${range.to} · putaran 1/${repeat || '∞'}`);
-    R.timer = setInterval(() => {
-      if (my !== R.token || !R.playing) return;
-      const ms = a.currentTime * 1000;
-      paint(ms, R.range);
-      if (ms >= t2.t - 60) {
-        a.pause();
-        clearInterval(R.timer);
-        R.timer = null;
-        R.done += 1;
-        if (R.repeat && R.done >= R.repeat) { R.playing = false; clearMarks(); status(`Selesai ${R.done} putaran.`); return; }
-        status(`Putaran ${R.done + 1}/${R.repeat || '∞'}…`);
-        setTimeout(() => { if (R.playing) playOnceAgain(); }, 350);
-      }
-    }, 250);
-  }
-
-  async function playOnceAgain() {
-    const a = R.audio;
-    const q = window.AlKalam.state.qul;
-    const t1 = q.verses[`${R.range.surah}:${R.range.from}`];
-    a.currentTime = t1.f / 1000 + 0.01;
-    try { await a.play(); } catch { return; }
-    const t2 = q.verses[`${R.range.surah}:${R.range.to}`];
-    const my = R.token;
-    R.timer = setInterval(() => {
-      if (my !== R.token || !R.playing) return;
-      const ms = a.currentTime * 1000;
-      paint(ms, R.range);
-      if (ms >= t2.t - 60) {
-        a.pause(); clearInterval(R.timer); R.timer = null; R.done += 1;
-        if (R.repeat && R.done >= R.repeat) { R.playing = false; clearMarks(); status(`Selesai ${R.done} putaran.`); return; }
-        status(`Putaran ${R.done + 1}/${R.repeat || '∞'}…`);
-        setTimeout(() => { if (R.playing) playOnceAgain(); }, 350);
-      }
-    }, 250);
+    await R.engine.play();
   }
 
   function bind(view) {

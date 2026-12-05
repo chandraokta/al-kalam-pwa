@@ -161,19 +161,6 @@
     return bar;
   }
 
-  function updateTrBar(wp) {
-    const bar = ensureTrBar();
-    const ayahs = [...wp.querySelectorAll('.wp-ayah')];
-    if (!ayahs.length) { bar.textContent = ''; return; }
-    const top = wp.scrollTop + 60;
-    let active = ayahs[0];
-    for (const a of ayahs) { if (a.offsetTop <= top) active = a; }
-    const tr = active.querySelector('.wp-tr');
-    bar.textContent = tr ? tr.textContent : '';
-    const mc = document.getElementById('mushafContainer');
-    if (mc) mc.style.paddingTop = (bar.offsetHeight || 44) + 8 + 'px';
-  }
-
   function tlDisplay(s) {
     let v = String(s || '');
     const style = (() => { try { return localStorage.getItem('alkalam_translit_style') || 'id'; } catch { return 'id'; } })();
