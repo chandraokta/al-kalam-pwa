@@ -3154,3 +3154,20 @@ body.perkata .word-page .wp-tr { display: none; }
   box-shadow: 0 10px 24px -18px rgba(0,0,0,.7); }
 .page-zoom-ctl[hidden] { display: none; }
 .page-zoom-ctl span { font-size: .75rem; font-weight: 700; min-width: 38px; text-align: center; }
+
+/* optimalisasi HP (akhir file agar menang) */
+@media (max-width: 640px) {
+  .app-header { height: 48px; padding: 0 8px; }
+  .app-header .surah-nav, .app-header .page-nav { display: none; }
+  #btnQuickMushaf, #btnFullscreen { display: none; }
+  .mushaf-toolbar { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding: 4px 6px;
+    gap: 4px; max-height: 46px; align-items: center; }
+  .mushaf-toolbar .toolbar-group { flex-wrap: nowrap !important; flex: 0 0 auto; width: auto !important; gap: 4px; }
+  .mushaf-toolbar .btn, .mushaf-toolbar select { font-size: .68rem; padding: 4px 6px; }
+  .session-bar { padding: 3px 6px; gap: 4px; }
+  .session-bar .sb-btn, .session-bar .btn { font-size: .62rem; padding: 4px 6px; }
+  #wpTrBar { font-size: .82rem; max-height: 3.2em; }
+  #pageZoomCtl { display: none !important; }
+  .setoran-hud { left: 8px; right: 8px; bottom: 6px; padding: 5px 8px; }
+  .mh-fab { bottom: 66px; }
+}

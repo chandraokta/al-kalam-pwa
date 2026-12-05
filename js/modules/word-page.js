@@ -227,12 +227,14 @@
     if (!info) return;
     const boxes = [...document.querySelectorAll('.scan-sheet-box[data-sheet]')]
       .filter((b) => /^\d+$/.test(b.dataset.sheet || ''));
-    if (boxes.length < 2) { clear(); return; }
+    if (!boxes.length) { clear(); return; }
     const active = Number(page);
-    // halaman per-kata adalah halaman yang sedang dihafal; mushaf halaman itu
-    // tetap terlihat, halaman pasangannya dipakai untuk panel per-kata
     state().activePage = active;
-    const target = boxes.find((b) => Number(b.dataset.sheet) !== active) || boxes[1];
+    // HP: hanya satu lembar, pakai lembar itu untuk per-kata penuh.
+    // Desktop: halaman aktif tetap sebagai mushaf, pasangannya jadi per-kata.
+    const target = boxes.length > 1
+      ? (boxes.find((b) => Number(b.dataset.sheet) !== active) || boxes[1])
+      : boxes[0];
     document.querySelectorAll('.scan-sheet-box.word-on').forEach((b) => {
       if (b !== target) {
         b.classList.remove('word-on', 'study-on');
