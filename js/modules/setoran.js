@@ -442,6 +442,7 @@
         <span id="shStatus">Siap</span></div>
       <div class="sh-actions">
         <button type="button" class="btn btn-sm btn-primary" data-sh-toggle>🎙 Mulai merekam</button>
+        <button type="button" class="btn btn-sm" data-sh-back>← Kembali</button>
         <button type="button" class="btn btn-sm" data-sh-learn>Lanjut menghafal</button>
         <button type="button" class="btn btn-sm" data-sh-open>Tab setoran</button>
       </div>`;
@@ -449,6 +450,10 @@
     hud.querySelector('[data-sh-toggle]').addEventListener('click', async () => {
       if (SET.active) { await stop(); }
       else { await start(); }
+    });
+    hud.querySelector('[data-sh-back]').addEventListener('click', async () => {
+      await stop();
+      document.querySelector('[data-nav="hafal"]')?.click();
     });
     hud.querySelector('[data-sh-learn]').addEventListener('click', async () => {
       const page = (SET.target && SET.target.page) || H.getPage();

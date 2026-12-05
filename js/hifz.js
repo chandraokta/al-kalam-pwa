@@ -278,7 +278,11 @@
   }
 
   function updateModeBack() {
-    let btn = document.getElementById('modeBack');
+    // Tombol Kembali sudah ada di session bar / HUD setoran.
+    // Jangan buat tombol melayang yang menutupi kontrol di bawahnya.
+    document.getElementById('modeBack')?.remove();
+    return;
+
     const mode = window.AlKalamMode ? window.AlKalamMode.get() : '';
     const view = window.AlKalam.state && window.AlKalam.state.currentView;
     const m = methodsState().newMem;
