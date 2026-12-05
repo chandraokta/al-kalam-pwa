@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-05-modul121';
+  const BUILD = '2026-12-05-modul122';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -2781,6 +2781,17 @@
   let audioTimeUpdateHandler = null;
   let readerEngine = null;
 
+  function ensureReaderEngine() {
+    if (!audioEl) return null;
+    if (!readerEngine) {
+      readerEngine = window.AlKalamAudioEngine.create({
+        element: audioEl, url: audioEl.src, fromMs: 0, toMs: Number.MAX_SAFE_INTEGER,
+        repeat: 0, volume: audioEl.volume,
+      });
+    }
+    return readerEngine;
+  }
+
   function initAudio() {
     audioEl = new Audio();
     audioEl.preload = 'auto';
@@ -3454,8 +3465,9 @@
     const target = document.querySelector(`.mw[data-v="${L.vk}"][data-w="${L.pos}"]`);
     if (target) target.classList.add('word-loop');
     audioEl.playbackRate = Number(state.audioRate) || 1;
-    try { audioEl.currentTime = Math.max(0, L.start / 1000 - 0.05); } catch { /* abaikan */ }
-    audioEl.play().catch(() => {});
+    const er = ensureReaderEngine();
+    if (er) er.playFrom(Math.max(0, L.start - 50)).catch(() => {});
+    else audioEl.play().catch(() => {});
     const tick = () => {
       if (!state.wordLoop) return;
       if (audioEl.currentTime * 1000 >= L.end - 10) {
@@ -3553,7 +3565,9 @@
 
   function resumeAudio() {
     if (audioEl && audioEl.paused && audioEl.src) {
-      audioEl.play();
+      const er = ensureReaderEngine();
+      if (er) er.playFrom(audioEl.currentTime * 1000).catch(() => {});
+      else audioEl.play();
       state.audioPlaying = true;
       els.audioPlay.hidden = true;
       els.audioPause.hidden = false;
