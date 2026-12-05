@@ -96,153 +96,97 @@
     }
   }
 
-  function hpAudio() {
-    if (!HP.el) {
-      HP.el = new Audio();
-      HP.el.preload = 'auto';
-    }
-    return HP.el;
-  }
-
-  function hpClearTimer() {
-    if (HP.timer) { clearInterval(HP.timer); HP.timer = null; }
-  }
+  let engine = null;
+  let stepTimer = null;
 
   function stop() {
+    if (stepTimer) { clearTimeout(stepTimer); stepTimer = null; }
+    if (engine) { try { engine.stop(); } catch { /* abaikan */ } engine = null; }
     if (window.AlKalamAudioLock) window.AlKalamAudioLock.release('metode');
-    HP.token += 1;
     clearStepPaint();
     if (window.AlKalamStudy) window.AlKalamStudy.setRange(null);
-    hpClearTimer();
-    if (HP.el) { try { HP.el.pause(); } catch { /* abaikan */ } }
     if (!H) return;
     const m = H.methodsState().newMem;
-    if (m) {
-      m.listening = false;
-      m.timer = null;
-      H.save();
-      H.render();
-    }
+    if (m) { m.listening = false; m.timer = null; H.save(); H.render(); }
   }
 
-  async function hpLoadSurah(surah) {
-    const a = hpAudio();
-    const qari = (window.AlKalam.state && window.AlKalam.state.qari) || 'alafasy';
-    const url = window.AlKalam.DataManager.getSurahAudioUrl(surah, qari);
-    if (!url) throw new Error('url audio tidak ada');
-    if (HP.surah !== surah || !a.src) {
-      HP.surah = surah;
-      a.src = url;
-      a.load();
+  function stepSegments(st) {
+    const out = [];
+    for (let a = st.from; a <= st.to; a++) {
+      const vk = `${st.surah}:${a}`;
+      const tt = window.AlKalam.ayahTimes && window.AlKalam.ayahTimes(vk);
+      if (tt) out.push({ vk, from: Number(tt.from), to: Number(tt.to), segs: tt.segs || [] });
     }
-    await new Promise((resolve, reject) => {
-      if (a.readyState >= 1) return resolve();
-      const ok = () => { cleanup(); resolve(); };
-      const bad = () => { cleanup(); reject(new Error('audio gagal dimuat')); };
-      const cleanup = () => {
-        a.removeEventListener('loadedmetadata', ok);
-        a.removeEventListener('error', bad);
-      };
-      a.addEventListener('loadedmetadata', ok, { once: true });
-      a.addEventListener('error', bad, { once: true });
-      setTimeout(ok, 15000);
-    });
+    return out;
   }
 
-  async function hpPlayStep(m) {
+  function paintProgress(st, repeat, ms) {
+    const mm = H.methodsState().newMem;
+    if (!mm) return;
+    const cnt = document.getElementById('mtCounter');
+    if (cnt) cnt.textContent = `${mm.listens || 0}/${repeat}`;
+    const bar = document.getElementById('mtBar');
+    if (bar) bar.style.width = `${Math.round(((mm.listens || 0) / repeat) * 100)}%`;
+    const remain = document.getElementById('mtRemain');
+    const t2 = window.AlKalam.ayahTimes(`${st.surah}:${st.to}`);
+    if (remain && t2) remain.textContent = `${Math.max(0, Math.ceil((t2.t - (ms || 0)) / 1000))} dtk`;
+  }
+
+  async function playStep(m) {
     const h = hooksReady();
-    const token = ++HP.token;
-    hpClearTimer();
     const st = m.steps[m.step];
     if (!st) return;
-    const t1 = window.AlKalam.ayahTimes && window.AlKalam.ayahTimes(`${st.surah}:${st.from}`);
-    const t2 = window.AlKalam.ayahTimes && window.AlKalam.ayahTimes(`${st.surah}:${st.to}`);
+    const t1 = window.AlKalam.ayahTimes(`${st.surah}:${st.from}`);
+    const t2 = window.AlKalam.ayahTimes(`${st.surah}:${st.to}`);
     if (!t1 || !t2) { h.flash('Data timing ayat belum siap'); m.listening = false; h.save(); h.render(); return; }
-    try { await hpLoadSurah(st.surah); } catch { h.flash('Audio surah gagal dimuat'); m.listening = false; h.save(); h.render(); return; }
-    if (token !== HP.token) return;
-    const a = hpAudio();
-    a.playbackRate = 1;
+    const qari = (window.AlKalam.state && window.AlKalam.state.qari) || 'alafasy';
+    const url = window.AlKalam.DataManager.getSurahAudioUrl(st.surah, qari);
+    if (!url) { h.flash('URL audio tidak ada'); m.listening = false; h.save(); h.render(); return; }
     const repeat = Math.max(1, Number(st.repeat) || 20);
-    const seek = () => { try { a.currentTime = Math.max(0, t1.from / 1000 + 0.01); } catch { /* abaikan */ } };
-    seek();
-    paintStep(st);
-    if (window.AlKalamStudy) {
-      window.AlKalamStudy.setRange(st.surah, st.from, st.to);
-      window.AlKalamStudy.setAyah(`${st.surah}:${st.from}`);
-    }
-    try { await a.play(); } catch {
-      h.flash('Ketuk sekali lagi untuk mengizinkan audio');
-      m.listening = false; h.save(); h.render(); return;
-    }
-    m.listening = true;
-    m.timer = 1;
-    h.save();
-    h.render();
-    const paint = () => {
-      const mm = h.methodsState().newMem;
-      if (!mm) return;
-      const cnt = document.getElementById('mtCounter');
-      if (cnt) cnt.textContent = `${mm.listens || 0}/${repeat}`;
-      const bar = document.getElementById('mtBar');
-      if (bar) bar.style.width = `${Math.round(((mm.listens || 0) / repeat) * 100)}%`;
-      const remain = document.getElementById('mtRemain');
-      if (remain) remain.textContent = `${Math.max(0, Math.ceil((t2.to - a.currentTime * 1000) / 1000))} dtk`;
-    };
-    paint();
-    const segs = [];
-    for (let a = st.from; a <= st.to; a++) {
-      const vk2 = `${st.surah}:${a}`;
-      const tt = window.AlKalam.ayahTimes && window.AlKalam.ayahTimes(vk2);
-      if (tt) segs.push({ vk: vk2, from: Number(tt.from), to: Number(tt.to), segs: tt.segs || [] });
-    }
-    const tick = () => {
-      if (token !== HP.token) { hpClearTimer(); return; }
-      const mm = h.methodsState().newMem;
-      if (!mm || !mm.listening) { hpClearTimer(); return; }
-      paint();
-      paintWord(segs, a.currentTime * 1000);
-      if (a.currentTime * 1000 >= t2.to - 60) {
-        try { a.pause(); } catch { /* abaikan */ }
-        hpClearTimer();
-        mm.listens = (mm.listens || 0) + 1;
-        h.save();
-        if (mm.listens >= repeat) {
-          h.raporBump('steps');
-          if (mm.step < mm.steps.length - 1) {
-            const next = mm.step + 1;
-            mm.step = next;
-            mm.listens = 0;
-            mm.listening = false;
-            h.save();
-            h.render();
-            h.flash(`Langkah ${next}/${mm.steps.length} selesai — lanjut otomatis`);
-            setTimeout(() => {
-              const m3 = h.methodsState().newMem;
-              if (!m3 || m3.step !== next || m3.listening) return;
-              hpPlayStep(m3);
-            }, 800);
-          } else {
-            mm.listening = false;
-            h.save();
-            h.render();
-            hpClearTimer();
-            clearStepPaint();
-            h.flash('Semua langkah selesai — tekan "Sudah hafal"');
-          }
-        } else {
-          h.render();
-          setTimeout(() => {
-            if (token !== HP.token) return;
-            const m3 = h.methodsState().newMem;
-            if (!m3 || !m3.listening) return;
-            seek();
-            a.play().catch(() => {});
-            HP.timer = setInterval(tick, 250);
-          }, 650);
+    const segs = stepSegments(st);
+    if (engine) { try { engine.stop(); } catch { /* abaikan */ } }
+    engine = window.AlKalamAudioEngine.create({
+      url, fromMs: t1.f, toMs: t2.t, repeat,
+      onStart: ({ loops }) => {
+        paintStep(st);
+        if (window.AlKalamStudy) {
+          window.AlKalamStudy.setRange(st.surah, st.from, st.to);
+          window.AlKalamStudy.setAyah(`${st.surah}:${st.from}`);
         }
-      }
-    };
-    HP.timer = setInterval(tick, 250);
+        const mm = h.methodsState().newMem;
+        if (mm) { mm.listening = true; mm.timer = 1; mm.listens = Math.max(0, loops - 1); h.save(); h.render(); }
+      },
+      onTick: (ms) => { paintProgress(st, repeat, ms); paintWord(segs, ms); },
+      onLoop: ({ loops }) => {
+        const mm = h.methodsState().newMem;
+        if (mm) { mm.listens = loops; h.save(); h.render(); }
+        paintProgress(st, repeat, 0);
+      },
+      onEnd: () => {
+        const mm = h.methodsState().newMem;
+        if (!mm) return;
+        mm.listens = repeat;
+        h.save();
+        h.raporBump('steps');
+        if (mm.step < mm.steps.length - 1) {
+          const next = mm.step + 1;
+          mm.step = next; mm.listens = 0; mm.listening = false;
+          h.save(); h.render();
+          h.flash(`Langkah ${next}/${mm.steps.length} selesai — lanjut otomatis`);
+          stepTimer = setTimeout(() => {
+            const m3 = h.methodsState().newMem;
+            if (!m3 || m3.step !== next || m3.listening) return;
+            playStep(m3);
+          }, 800);
+        } else {
+          mm.listening = false;
+          h.save(); h.render(); clearStepPaint();
+          h.flash('Semua langkah selesai — tekan "Sudah hafal"');
+        }
+      },
+      onBlocked: () => { h.flash('Ketuk sekali lagi untuk mengizinkan audio'); const mm = h.methodsState().newMem; if (mm) { mm.listening = false; h.save(); h.render(); } },
+    });
+    await engine.play();
   }
 
   async function play() {
@@ -262,8 +206,8 @@
     const st = m.steps[m.step];
     if (!st) return;
     try { await h.openVersePage(`${st.surah}:${st.from}`); } catch { /* abaikan */ }
-    await hpPlayStep(m);
+    await playStep(m);
   }
 
-  window.AlKalamMethodPlayer = { setHooks, play, stop, audio: () => HP.el, hp: () => HP, stepInfo: () => { try { const m = H.methodsState().newMem; return m && m.steps ? m.steps[m.step] || null : null; } catch { return null; } } };
+  window.AlKalamMethodPlayer = { setHooks, play, stop, audio: () => (engine ? engine.audio() : null), hp: () => ({ get el() { return engine ? engine.audio() : null; } }), stepInfo: () => { try { const m = H.methodsState().newMem; return m && m.steps ? m.steps[m.step] || null : null; } catch { return null; } } };
 })();
