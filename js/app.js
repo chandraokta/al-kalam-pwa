@@ -755,10 +755,10 @@
   { const pz = document.getElementById('pageZoomCtl');
     if (pz) {
       const setZoom = (d) => {
-        state.pageZoom = Math.min(2.6, Math.max(0.7, (Number(state.pageZoom) || 1) + d));
+        state.pageZoom = window.AlKalamPageScale ? AlKalamPageScale.adjust(state.pageZoom, d * 10) : Math.min(2.6, Math.max(0.7, (Number(state.pageZoom) || 1) + d));
         document.querySelectorAll('.scan-sheet').forEach(applyPageScale);
         const lab = document.getElementById('pzVal');
-        if (lab) lab.textContent = Math.round(state.pageZoom * 100) + '%';
+        if (lab) lab.textContent = window.AlKalamPageScale ? AlKalamPageScale.label(state.pageZoom) : Math.round(state.pageZoom * 100) + '%';
         saveSettings();
       };
       pz.querySelectorAll('[data-pz]').forEach((b) => b.addEventListener('click', () => setZoom(Number(b.dataset.pz) * 0.1)));
