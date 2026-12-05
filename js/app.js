@@ -213,7 +213,7 @@
   }
   
   // ── Versi build (tanda bahwa browser memakai bundel terbaru) ────────
-  const BUILD = '2026-12-05-modul110';
+  const BUILD = '2026-12-05-modul111';
 
   function showBuildTag() {
     const el = document.getElementById('buildTag');
@@ -752,6 +752,23 @@
     if (trSel) { trSel.value = localStorage.getItem('alkalam_translit_style') || 'id';
       trSel.addEventListener('change', () => { localStorage.setItem('alkalam_translit_style', trSel.value);
         window.AlKalamWordPage?.refreshBar?.(); }); } }
+  { const pz = document.getElementById('pageZoomCtl');
+    if (pz) {
+      const setZoom = (d) => {
+        state.pageZoom = Math.min(2.6, Math.max(0.7, (Number(state.pageZoom) || 1) + d));
+        document.querySelectorAll('.scan-sheet').forEach(applyPageScale);
+        const lab = document.getElementById('pzVal');
+        if (lab) lab.textContent = Math.round(state.pageZoom * 100) + '%';
+        saveSettings();
+      };
+      pz.querySelectorAll('[data-pz]').forEach((b) => b.addEventListener('click', () => setZoom(Number(b.dataset.pz) * 0.1)));
+      setInterval(() => {
+        const show = state.currentView === 'mushaf' && state.pageView !== 'perkata';
+        pz.hidden = !show;
+        const lab = document.getElementById('pzVal');
+        if (lab && show) lab.textContent = Math.round((Number(state.pageZoom) || 1) * 100) + '%';
+      }, 700);
+    } }
   initQulTranslations();
   if (els.skinSelect) els.skinSelect.value = state.uiSkin || '0';
   if (els.btnPageView) {

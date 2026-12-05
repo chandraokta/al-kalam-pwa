@@ -3147,3 +3147,10 @@ body.perkata .word-page .wp-tr { display: none; }
 
 #wpTrBar .on { color: #0b6b3a; background: rgba(76,175,125,.25); border-radius: 4px; padding: 0 2px; }
 [data-theme="dark"] #wpTrBar .on { color: #8ff0b5; background: rgba(76,175,125,.25); }
+
+/* ukuran font halaman mushaf aktif */
+.page-zoom-ctl { position: fixed; left: 14px; bottom: 132px; z-index: 85; display: flex; align-items: center; gap: 6px;
+  background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 5px 7px;
+  box-shadow: 0 10px 24px -18px rgba(0,0,0,.7); }
+.page-zoom-ctl[hidden] { display: none; }
+.page-zoom-ctl span { font-size: .75rem; font-weight: 700; min-width: 38px; text-align: center; }

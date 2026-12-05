@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=2026-12-05-modul110">
+  <link rel="stylesheet" href="css/style.css?v=2026-12-05-modul111">
 </head>
 <body>
   <!-- App Shell -->
@@ -278,6 +278,11 @@
         <button class="btn btn-sm" id="btnHafalan" title="Hafalan & murajaah" aria-label="Hafalan">☾ Hafalan</button>
         <button class="btn btn-sm toggle-btn" id="toggleTajwidPage" aria-pressed="false" aria-label="Ringkasan tajwid halaman ini">Tajwid Hal.</button>
         <button class="btn btn-sm toggle-btn" id="toggleTafsir" aria-pressed="false" aria-label="Tampilkan Tafsir">Tafsir</button>
+      </div>
+      <div id="pageZoomCtl" class="page-zoom-ctl" hidden>
+        <button type="button" class="btn btn-sm" data-pz="-1" aria-label="Perkecil font halaman">A−</button>
+        <span id="pzVal">100%</span>
+        <button type="button" class="btn btn-sm" data-pz="1" aria-label="Perbesar font halaman">A+</button>
       </div>
       <div class="mushaf-container" id="mushafContainer">
         <!-- Halaman dimuat di sini via JS -->
@@ -679,18 +684,18 @@
   <script src="js/core/audio-lock.js"></script>
   <script src="js/modules/mushaf-view.js"></script>
   <script src="js/modules/study-panel.js"></script>
-  <script src="js/modules/word-page.js?v=2026-12-05-modul110"></script>
+  <script src="js/modules/word-page.js?v=2026-12-05-modul111"></script>
   <script src="js/modules/reader.js"></script>
-  <script src="js/app.js?v=2026-12-05-modul110"></script>
+  <script src="js/app.js?v=2026-12-05-modul111"></script>
 <script src="js/tilawa.js"></script>
   <script src="js/core/store.js"></script>
   <script src="js/core/settings.js"></script>
   <script src="js/modules/scope.js"></script>
   <script src="js/modules/today.js"></script>
   <script src="js/modules/setoran.js"></script>
-  <script src="js/modules/repeat.js?v=2026-12-05-modul110"></script>
+  <script src="js/modules/repeat.js?v=2026-12-05-modul111"></script>
   <script src="js/method-player.js"></script>
-  <script src="js/hifz.js?v=2026-12-05-modul110"></script>
+  <script src="js/hifz.js?v=2026-12-05-modul111"></script>
   <div id="mushafHafal" class="mh-fab" hidden>
     <div id="mhMenu" class="mh-menu" hidden>
       <button type="button" data-mh-20>Hafal 20× (halaman)</button>
@@ -706,7 +711,7 @@
     </div>
   </div>
 
-  <script src="js/profiles.js?v=2026-12-05-modul110"></script>
-  <script src="js/modules/mushaf-hafal.js?v=2026-12-05-modul110"></script>
+  <script src="js/profiles.js?v=2026-12-05-modul111"></script>
+  <script src="js/modules/mushaf-hafal.js?v=2026-12-05-modul111"></script>
 </body>
 </html>
